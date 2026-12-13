@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ITM100 Study Set — Quizlet-Style Flashcards, Learn &amp; Match</title>
+<style>
+  :root {
+    --bg: #0a092d;
+    --surface: #2e3856;
+    --surface-hover: #384468;
+    --surface-deep: #1a1d3d;
+    --border: #3d486e;
+    --text: #f6f7fb;
+    --muted: #939bb4;
+    --indigo: #4255ff;
+    --indigo-soft: rgba(66, 85, 255, 0.18);
+    --amber: #ffcd1f;
+    --orange: #ff9838;
+    --green: #23b26d;
+    --red: #ff725b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-bottom: 36px;
+  }
+
+  /* Top Navigation Bar */
+  .nav-bar {
+    background: #0a092d;
+    border-bottom: 1px solid #1f254d;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .nav-inner {
+    max-width: 840px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .q-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--indigo); color: #fff;
+    font-weight: 900; font-size: 1.15rem;
+    display: grid; place-items: center;
+    letter-spacing: -0.5px;
+  }
+  .set-title { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.2px; }
+  .set-sub { font-size: 0.74rem; color: var(--muted); }
+  .pill-stats {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-deep); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  }
+  .pill-stats .good { color: var(--green); }
+  .pill-stats .hot { color: var(--amber); }
+
+  .container { max-width: 840px; margin: 0 auto; padding: 14px 16px; }
+
+  /* Quizlet Mode Pills (Flashcards | Learn | Match | Exam Traps) */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px) {
+    .mode-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  }
+  .mode-tile {
+    background: var(--surface);
+    border: 2px solid transparent;
+    border-bottom: 3px solid #222942;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: 0.14s;
+  }
+  .mode-tile:hover { background: var(--surface-hover); border-bottom-color: var(--indigo); }
+  .mode-tile.active {
+    background: var(--indigo-soft);
+    border-color: var(--indigo);
+    border-bottom-color: var(--indigo);
+    color: #ffffff;
+  }
+  .mode-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 0.85rem; flex: 0 0 auto;
+    background: rgba(255,255,255,0.08);
+  }
+  .mode-tile.active .mode-icon { background: var(--indigo); color: #fff; }
+
+  /* Week Filter Ribbon */
+  .chips {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    background: var(--surface-deep); color: var(--muted);
+    border: 1.5px solid var(--border);
+    padding: 6px 13px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.12s;
+  }
+  .chip:hover { color: var(--text); border-color: #6b769f; }
+  .chip.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .hide { display: none !important; }
+
+  /* ================= FLASHCARDS (3D FLIP) ================= */
+  .fc-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; font-size: 0.82rem; font-weight: 700; color: var(--muted);
+  }
+  .fc-track-pills { display: flex; gap: 8px; align-items: center; }
+  .status-pill {
+    padding: 4px 11px; border-radius: 999px; font-size: 0.77rem; font-weight: 800;
+  }
+  .pill-orange { background: rgba(255,152,56,0.16); border: 1px solid var(--orange); color: var(--orange); }
+  .pill-green { background: rgba(35,178,109,0.16); border: 1px solid var(--green); color: #5eeaa6; }
+
+  .scene {
+    perspective: 1200px;
+    height: 315px;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px) { .scene { height: 280px; } }
+  .card3d {
+    width: 100%; height: 100%;
+    position: relative;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .card3d.flipped { transform: rotateX(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 26px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  }
+  .face.back {
+    transform: rotateX(180deg);
+    background: #273250;
+    border-color: var(--indigo);
+  }
+  .face-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.76rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .chap-badge {
+    background: var(--surface-deep); color: #cbd5e1;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .face-body {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 10px 4px; overflow-y: auto;
+  }
+  .term-text { font-size: 1.42rem; font-weight: 800; line-height: 1.32; white-space: pre-line; }
+  .def-text { font-size: 1.03rem; font-weight: 600; line-height: 1.52; color: #f8fafc; white-space: pre-line; }
+  @media (max-width: 560px) {
+    .term-text { font-size: 1.18rem; }
+    .def-text { font-size: 0.94rem; }
+  }
+  .face-foot { text-align: center; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+  .fc-controls {
+    display: flex; justify-content: center; align-items: center; gap: 14px;
+    margin-bottom: 12px;
+  }
+  .circle-action {
+    width: 66px; height: 48px; border-radius: 999px;
+    border: 2px solid var(--border); background: var(--surface-deep);
+    font-size: 1.25rem; font-weight: 800; cursor: pointer;
+    display: grid; place-items: center; transition: 0.14s;
+  }
+  .circle-action.nope { color: var(--orange); border-color: rgba(255,152,56,0.55); }
+  .circle-action.nope:hover { background: rgba(255,152,56,0.18); border-color: var(--orange); }
+  .circle-action.yep { color: var(--green); border-color: rgba(35,178,109,0.55); }
+  .circle-action.yep:hover { background: rgba(35,178,109,0.18); border-color: var(--green); }
+  .nav-arrow {
+    height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); font-weight: 700; cursor: pointer;
+  }
+  .nav-arrow:hover { background: var(--surface-hover); }
+
+  .fc-toolbar {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding-top: 8px; border-top: 1px solid #1f254d;
+  }
+  .tool-btn {
+    background: var(--surface-deep); border: 1.5px solid var(--border);
+    color: var(--muted); border-radius: 8px; padding: 7px 12px;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .tool-btn:hover, .tool-btn.on { color: #fff; border-color: var(--indigo); background: var(--indigo-soft); }
+
+  /* ================= LEARN MODE (ADAPTIVE 2x2) ================= */
+  .learn-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+  }
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .prog-track { flex: 1; height: 9px; background: var(--surface-deep); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--green)); width: 0%; transition: width 0.28s; }
+  .prog-lbl { font-size: 0.78rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+
+  .learn-q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 8px;
+  }
+  .retry-tag {
+    background: rgba(255,152,56,0.18); color: var(--orange);
+    border: 1px solid var(--orange); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem;
+  }
+  .learn-q { font-size: 1.08rem; font-weight: 700; margin-bottom: 18px; line-height: 1.42; }
+  .ans-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  @media (max-width: 600px) { .ans-grid { grid-template-columns: 1fr; } }
+  .ans-tile {
+    text-align: left; background: var(--surface-deep); color: var(--text);
+    border: 2px solid var(--border); border-radius: 12px;
+    padding: 13px 14px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: 0.12s;
+  }
+  .ans-tile:hover:not(:disabled) { border-color: #7b89ff; background: #222750; }
+  .keycap {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.74rem; font-weight: 800;
+    display: grid; place-items: center; margin-top: 1px;
+  }
+  .ans-tile.correct { background: rgba(35,178,109,0.2); border-color: var(--green); }
+  .ans-tile.correct .keycap { background: var(--green); border-color: var(--green); color: #052e16; }
+  .ans-tile.wrong { background: rgba(255,114,91,0.18); border-color: var(--red); }
+  .ans-tile.wrong .keycap { background: var(--red); border-color: var(--red); color: #450a0a; }
+
+  .feedback-bar {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    background: var(--surface-deep); border-left: 4px solid var(--green);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .feedback-bar.bad { border-left-color: var(--orange); }
+  .feedback-txt { flex: 1; font-size: 0.86rem; }
+  .btn-primary {
+    background: var(--indigo); color: #fff; border: none; border-radius: 10px;
+    padding: 10px 16px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+
+  /* ================= MATCH GAME ================= */
+  .match-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border);
+    padding: 10px 14px; border-radius: 12px;
+  }
+  .match-timer { font-size: 1.15rem; font-weight: 900; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .match-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  @media (max-width: 600px) { .match-grid { grid-template-columns: repeat(2, 1fr); } }
+  .m-tile {
+    min-height: 92px; background: var(--surface); border: 2px solid var(--border);
+    border-radius: 12px; padding: 10px 11px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.12s;
+  }
+  .m-tile:hover { border-color: #7b89ff; }
+  .m-tile.sel { background: var(--indigo-soft); border-color: var(--indigo); transform: scale(1.02); }
+  .m-tile.good { background: rgba(35,178,109,0.22); border-color: var(--green); opacity: 0.28; pointer-events: none; }
+  .m-tile.bad { background: rgba(255,114,91,0.25); border-color: var(--red); animation: shake 0.25s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* ================= CHEAT SHEET TAB ================= */
+  .trap-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; font-size: 0.87rem;
+  }
+  .trap-card strong { color: var(--amber); }
+  .sec-h { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 800; margin: 14px 0 8px; }
+</style>
+</head>
+<body>
+
+<header class="nav-bar">
+  <div class="nav-inner">
+    <div class="brand-wrap">
+      <div class="q-logo">I</div>
+      <div>
+        <div class="set-title">ITM100 Final Exam Study Set</div>
+        <div class="set-sub" id="setSubText">90 Atomic Cards &bull; 36 Adaptive MCQs &bull; All 12 Weeks</div>
+      </div>
+    </div>
+    <div class="pill-stats">
+      <span>Learn: <span class="good" id="scoreVal">0/0</span></span>
+      <span>&bull;</span>
+      <span>Streak: <span class="hot" id="streakVal">0</span></span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="mode-grid">
+    <button class="mode-tile active" onclick="switchTab('cards', this)">
+      <span class="mode-icon">&#x1F0CF;</span><span>Flashcards</span>
+    </button>
+    <button class="mode-tile" onclick="switchTab('learn', this)">
+      <span class="mode-icon">&#x26A1;</span><span>Learn</span>
+    </button>
+    <button class="mode-tile" onclick="switchTab('match', this)">
+      <span class="mode-icon">&#x23F1;</span><span>Match</span>
+    </button>
+    <button class="mode-tile" onclick="switchTab('traps', this)">
+      <span class="mode-icon">&#x1F525;</span><span>Exam Traps</span>
+    </button>
+  </div>
+
+  <div class="chips" id="chapterChips"></div>
+
+  <!-- ========== MODE 1: QUIZLET 3D FLASHCARDS ========== -->
+  <section id="panel-cards">
+    <div class="fc-topbar">
+      <span id="fcCounter">Card 1 of 90</span>
+      <div class="fc-track-pills">
+        <span class="status-pill pill-orange" id="stillLearningPill">Still learning: 0</span>
+        <span class="status-pill pill-green" id="knowPill">Know: 0</span>
+      </div>
+    </div>
+
+    <div class="scene" onclick="flipCard()">
+      <div class="card3d" id="card3d">
+        <div class="face front">
+          <div class="face-head">
+            <span id="frontLabel">TERM</span>
+            <span class="chap-badge" id="fcChapFront">W1</span>
+          </div>
+          <div class="face-body"><div class="term-text" id="fcFrontText">Loading...</div></div>
+          <div class="face-foot">Tap card or press Space to flip</div>
+        </div>
+        <div class="face back">
+          <div class="face-head">
+            <span id="backLabel">DEFINITION</span>
+            <span class="chap-badge" id="fcChapBack">W1</span>
+          </div>
+          <div class="face-body"><div class="def-text" id="fcBackText">Loading...</div></div>
+          <div class="face-foot">&larr; Still learning &nbsp;|&nbsp; &rarr; Know</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls" id="fcControls">
+      <button class="nav-arrow" onclick="prevCard()" title="Previous">&larr;</button>
+      <button class="circle-action nope" onclick="markCard(false)" title="Still learning (Left arrow)">&#x2715;</button>
+      <button class="circle-action yep" onclick="markCard(true)" title="Know (Right arrow)">&#x2713;</button>
+      <button class="nav-arrow" onclick="skipCard()" title="Next">&rarr;</button>
+    </div>
+
+    <div class="trap-card hide" id="fcDoneBanner" style="border-color:var(--indigo);text-align:center;margin-bottom:12px;"></div>
+
+    <div class="fc-toolbar">
+      <button class="tool-btn" id="swapBtn" onclick="toggleSwap()">Answer First: OFF</button>
+      <button class="tool-btn" onclick="shuffleCards()">Shuffle Deck</button>
+      <button class="tool-btn" id="missedBtn" onclick="toggleStillLearningOnly()">Study Missed Only (0)</button>
+      <button class="tool-btn" onclick="clearCardProgress()">Reset Progress</button>
+    </div>
+  </section>
+
+  <!-- ========== MODE 2: QUIZLET LEARN (ADAPTIVE MCQs) ========== -->
+  <section id="panel-learn" class="hide">
+    <div class="learn-box">
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="learnFill"></div></div>
+        <div class="prog-lbl" id="learnProgressLbl">Mastered 0 / 36</div>
+      </div>
+
+      <div class="learn-q-meta">
+        <span id="mcqChapter">W1</span>
+        <span class="retry-tag hide" id="retryBadge">Missed earlier &mdash; retry!</span>
+      </div>
+      <div class="learn-q" id="mcqQuestion">Loading...</div>
+      <div class="ans-grid" id="mcqOptions"></div>
+
+      <div class="feedback-bar hide" id="mcqExplain">
+        <div class="feedback-txt" id="mcqExplainTxt"></div>
+        <button class="btn-primary" id="mcqNextBtn" onclick="nextMCQ()">Continue &rarr;</button>
+      </div>
+    </div>
+    <div class="fc-toolbar" style="margin-top:10px;border-top:none;">
+      <button class="tool-btn" onclick="restartLearn(true)">Shuffle Learn Queue</button>
+      <button class="tool-btn" onclick="restartLearn(false)">Restart Week</button>
+    </div>
+  </section>
+
+  <!-- ========== MODE 3: QUIZLET MATCH GAME ========== -->
+  <section id="panel-match" class="hide">
+    <div class="match-head">
+      <div>
+        <div style="font-weight:800;font-size:0.92rem;">Match Pairs Fast</div>
+        <div style="font-size:0.74rem;color:var(--muted);" id="matchSub">Tap matching term &amp; definition (+2s penalty if wrong)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="match-timer" id="matchTimer">0.0s</div>
+        <button class="btn-primary" onclick="startMatch()">New Board</button>
+      </div>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+    <div class="trap-card hide" id="matchWinBanner" style="margin-top:12px;border-color:var(--green);text-align:center;"></div>
+  </section>
+
+  <!-- ========== MODE 4: EXAM TRAPS & ACRONYM DECODER ========== -->
+  <section id="panel-traps" class="hide">
+    <div class="sec-h">Top 12 High-Frequency Exam Traps (Weeks 1&ndash;12)</div>
+    <div class="trap-card"><strong>1. Structured vs. Unstructured &amp; 4 Analytics (W1):</strong> BOTH structured and unstructured data can be machine-generated OR human-generated (satellite radar = machine unstructured). <strong>Prescriptive</strong> recommends the best action (airline pricing); Predictive only forecasts.</div>
+    <div class="trap-card"><strong>2. Efficiency vs. Effectiveness &amp; Systems (W2):</strong> <strong>Efficiency</strong> = MIS itself (throughput, speed, availability, accuracy, response time). <strong>Effectiveness</strong> = business impact (usability, customer satisfaction, conversion rates, ROI). Ideal = Upper-Right Corner. <strong>Appendix F (Slides 32&ndash;43) is NOT included in exams.</strong></div>
+    <div class="trap-card"><strong>3. TPS vs. DSS vs. EIS &amp; CSFs vs. KPIs (W2):</strong> TPS (OLTP, operational CRUD, fine data) &rarr; DSS (OLAP, What-if/Sensitivity/Goal seeking/Optimization) &rarr; EIS (TPS + External outlook, coarse knowledge). <strong>CSFs</strong> = crucial steps; <strong>KPIs</strong> = quantifiable metrics measuring CSFs.</div>
+    <div class="trap-card"><strong>4. Golden Rule, BPR &amp; Reinforcement ML (W3):</strong> Business processes MUST drive MIS (never reverse). Progressive Insurance = <strong>BPR</strong> (3&ndash;8 wks &rarr; 30m&ndash;3h). <strong>Reinforcement Learning</strong> operates WITHOUT external training data. <strong>Overfitting</strong> memorizes training sets and fails new data.</div>
+    <div class="trap-card"><strong>5. Disintermediation, B2C Forms &amp; Truth Traps (W4):</strong> Ecommerce &sub; Ebusiness. Slide 16 prices: IBM $1,200 (4 steps) &rarr; Dell/Walmart $1,000 (3) &rarr; Dell Direct $800 (2). B2C: <strong>T.J. Maxx</strong> (Brick), <strong>Barnes &amp; Noble</strong> (Click), <strong>Google</strong> (Pure-Play). Misinformation = <em>no</em> intent vs. Disinformation = <em>with</em> intent.</div>
+    <div class="trap-card"><strong>6. Resilience Chain, DRP Sites &amp; App A Hardware (W5):</strong> <strong>Fault Tolerance</strong> (0-loss auto) &rarr; <strong>Failover</strong> (exact real-time replica) &rarr; <strong>Failback</strong> (primary resumes). <strong>Hot</strong> (ready) / <strong>Warm</strong> (needs config) / <strong>Cold</strong> (empty, zero IT HW). <strong>RAM</strong> = volatile vs. <strong>ROM</strong> = non-volatile; <strong>OLED</strong> = self-emitting (no backlight); <strong>OMR</strong> (bubble exams) vs. <strong>OCR</strong> (text).</div>
+    <div class="trap-card"><strong>7. Green Stats, Cloud Deployments &amp; Service Pyramid (W6):</strong> Desktop+monitor on continuously = &ge;100W/hr; Energy = up to 10% auto CO2; Moore's Law = 18 mos. <strong>Colorado state gov'ts</strong> = Community Cloud. <strong>SaaS</strong> = End Users | <strong>PaaS</strong> = App Developers | <strong>IaaS</strong> = Infrastructure &amp; Network Architects.</div>
+    <div class="trap-card"><strong>8. Keys, Views, Warehouses &amp; Recommendation vs. Collab Filtering (W7):</strong> <strong>Primary Key</strong> can be a field OR group of fields; <strong>1 Physical view</strong> vs. many Logical views; Entity explicitly includes <strong>transaction</strong>. <strong>Data Lake</strong> = raw original format. <strong>Collaborative Filtering</strong> = compares to other users vs. <strong>Recommendation Engine</strong> = analyzes your website purchases &amp; actions.</div>
+    <div class="trap-card"><strong>9. WEP vs. WPA, Spatial Tech &amp; BYOD/CYOD/COPE (W8):</strong> <strong>WEP</strong> = encryption algorithm; <strong>WPA</strong> = security protocol. <strong>5G</strong> = 1.5 Gbps/90m vs. <strong>Wi-Fi 6</strong> = 9.6 Gbps. <strong>GPS &rarr; AVL</strong> vs. <strong>GIS &rarr; LBS</strong>. Slide 52: <strong>BYOD</strong> (saves $, Zero control), <strong>CYOD</strong> (costs $, Complete, no personal), <strong>COPE</strong> (costs $, Partial, personal OK).</div>
+    <div class="trap-card"><strong>10. Slide 17 Tech Map &amp; Slide 63 Primary Users (W9):</strong> 3D Printing &rarr; Procurement | RFID (EPC) &amp; Drones &rarr; Logistics | Robotics &amp; Blockchain &rarr; Materials Mgmt &amp; Logistics. Slide 63 users: <strong>CRM</strong> (Sales, Marketing, Customer Service), <strong>SCM</strong> (Customers, <strong>Resellers</strong>, Partners, Suppliers, Distributors), <strong>ERP</strong> (Accounting, Finance, Logistics, Production).</div>
+    <div class="trap-card"><strong>11. AI Ethics, Policies &amp; Phishing vs. Pharming (W10&ndash;W11):</strong> AI <strong>Explainability</strong> = <em>why</em> decided vs. <strong>Transparency</strong> = <em>how</em> built/trained vs. <strong>Hallucination</strong> = fake text/images/sources. <strong>#1 Security issue = PEOPLE</strong>. <strong>Virus</strong> attaches to host vs. <strong>Worm</strong> standalone. <strong>Phishing</strong> = email bait vs. <strong>Pharming</strong> = reroutes legitimate websites to false sites. <strong>Security Policies</strong> (rules) vs. <strong>Plan</strong> (how implemented).</div>
+    <div class="trap-card"><strong>12. Porter's Five Forces (Slide 17) &amp; Double-Meaning Traps (W12):</strong> <strong>Weak Force</strong> = fewer rivals (Hotel buying milk, Airline engine maker, Cancer drugs, Pro hockey team, DMV). <strong>Strong Force</strong> = more rivals (Single consumer milk, Pencil maker, McDonald's coffee, Dog walking, Coffee shop). Generic: <strong>Walmart</strong> (Low-Cost), <strong>Apple/Google/Neiman</strong> (Diff), <strong>Hilton OnQ / Payless / Tiffany</strong> (Niche). <strong>IP Trap:</strong> Internet Protocol (W8) vs. Intellectual Property (W10).</div>
+
+    <div class="sec-h">Complete Acronym Decoder (Every Slide Acronym Spelled Out)</div>
+    <div class="trap-card"><strong>MIS, Decisions &amp; Strategy (W1, W2, W12):</strong> MIS = Management Information Systems &bull; IS/IT = Information Systems / Tech &bull; BI = Business Intelligence &bull; IoT = Internet of Things &bull; M2M = Machine-to-Machine &bull; POS = Point of Sale &bull; CIO/CDO/CTO/CSO/CPO/CKO = Chief Info / Data / Tech / Security / Privacy / Knowledge Officer &bull; TPS/OLTP = Transaction Processing System / Online Transaction Processing &bull; CRUD = Create, Read, Update, Delete &bull; DSS/OLAP = Decision Support System / Online Analytical Processing &bull; EIS = Executive Information System &bull; CSFs/KPIs = Critical Success Factors / Key Performance Indicators &bull; ROI = Return on Investment &bull; SWOT = Strengths, Weaknesses, Opportunities, Threats</div>
+    <div class="trap-card"><strong>Processes, AI, eBusiness, Infra &amp; Cloud (W3&ndash;W6):</strong> BPMN = Business Process Model and Notation &bull; BPR = Business Process Reengineering &bull; AI/AGI/ML/NLP = Artificial / General Intelligence, Machine Learning, Natural Language Processing &bull; WWW/HTML/URL = World Wide Web / Hypertext Markup Language / Uniform Resource Locator &bull; B2B/B2C/C2B/C2C/DTC = Business / Consumer models &amp; Direct-to-Consumer &bull; SEO/SEM/IM/CMS/KMS = Search Engine Opt/Mktg, Instant Messaging, Content/Knowledge Mgmt &bull; DRP/BCP/BIA = Disaster Recovery Plan / Business Continuity Planning / Business Impact Analysis &bull; CPU/ALU/RAM/ROM = Central Proc / Arithmetic-Logic Unit, Random Access / Read-Only Memory &bull; CRT/LCD/LED/OLED/PDA = Display Types &amp; Personal Digital Assistant &bull; SaaS/PaaS/IaaS = Software / Platform / Infrastructure as a Service &bull; CSR = Corporate Social Responsibility</div>
+    <div class="trap-card"><strong>Data, Networks &amp; Enterprise Apps (W7&ndash;W9):</strong> SQL/RDBMS/ETL/NFT = Structured Query Language / Relational DB Mgmt System / Extraction, Transformation, Loading / Non-Fungible Token &bull; LAN/MAN/WAN/P2P/NOS = Local / Metropolitan / Wide Area Network, Peer-to-Peer, Network Operating System &bull; TCP/IP = Transmission Control Protocol / Internet Protocol &bull; FTP/SMTP/HTTP/SNTP/FDDI = Application &amp; Link Protocols &bull; Kbps/Mbps/Gbps = Kilo / Mega / Gigabits per sec &bull; Wi-Fi/WAP/SSID/IEEE/MMSs = Wireless Fidelity, Access Point, Service Set ID, IEEE, Multimedia Messaging &bull; IAM/WEP/WPA/SSL/HTTPS/SHTTP = Identity Access Mgmt, Wired Equivalent Privacy, Wi-Fi Protected Access, Secure Sockets Layer, Secure HTTP &bull; AR/VR/MR/RFID/GPS/AVL/GIS/LBS = Augmented/Virtual/Mixed Reality, Radio Freq ID, Global Positioning + Automatic Vehicle Location, Geographic Info + Location-Based Services &bull; EMM/MDM/MAM/MIM = Enterprise/Device/App/Info Mobility &bull; BYOD/CYOD/COPE = Bring/Choose Own / Corporate-Owned Personally Enabled &bull; EAI/CRM/SCM/ERP/CAD/CAM/EPC/RFM/CLV = Enterprise App Integration, Customer/Supply/Resource Planning, Design/Manufacturing, Electronic Product Code, Recency-Frequency-Monetary, Customer Lifetime Value</div>
+    <div class="trap-card"><strong>Ethics &amp; Information Security (W10&ndash;W11):</strong> IP (W10) = Intellectual Property &bull; DRM = Digital Rights Management &bull; FIPs = Fair Information Practices &bull; GDPR / EU = General Data Protection Regulation / European Union &bull; AUP = Acceptable Use Policy &bull; CISO = Chief Information Security Officer &bull; CVEs = Common IT Security Vulnerabilities and Exposures &bull; IC3 = Internet Crime Complaint Center &bull; DoS/DDoS = Denial-of-Service / Distributed Denial-of-Service &bull; PII = Personally Identifiable Information &bull; PKE = Public Key Encryption &bull; SMS = Short Message Service</div>
+  </section>
+
+</div>
+
+<script>
+const CHAPTERS = ["All", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+
+const MCQS = [
+  // W1
+  { c: "W1", q: "An airline runs a pricing model that computes and recommends the best ticket fare to maximize revenue. Which analytics category is this?", o: ["Descriptive Analytics", "Prescriptive Analytics", "Predictive Analytics", "Diagnostic Analytics"], a: 1, e: "Prescriptive Analytics recommends the BEST course of action (exact Slide 23 example: airline pricing model maximizing revenue)." },
+  { c: "W1", q: "A satellite records raw hurricane radar imagery automatically without any human input. How is this data classified?", o: ["Machine-generated Structured Data", "Human-generated Unstructured Data", "Machine-generated Unstructured Data", "Operational Relational Metadata"], a: 2, e: "Satellite images, scientific readings & radar are MACHINE-generated UNSTRUCTURED data. Both machines and humans can create structured OR unstructured data." },
+  { c: "W1", q: "Which executive decides WHAT information is captured, retained, analyzed, and shared across the company?", o: ["CIO (Chief Information Officer)", "CTO (Chief Technology Officer)", "CDO (Chief Data Officer)", "CSO (Chief Security Officer)"], a: 2, e: "CDO owns data capture, retention, analysis, and sharing. CIO oversees strategic alignment; CTO oversees speed, throughput, availability, and reliability." },
+
+  // W2
+  { c: "W2", q: "A manager evaluates usability, customer satisfaction, conversion rates, and ROI from a new portal. Which MIS metric focus is this?", o: ["Efficiency MIS Metrics", "Effectiveness MIS Metrics", "OLTP Throughput Benchmarks", "Granularity Constraints"], a: 1, e: "Effectiveness measures MIS impact on business processes (usability, customer satisfaction, conversion rates, ROI). Efficiency measures MIS performance itself." },
+  { c: "W2", q: "Senior executives need unstructured multiyear outlooks blending internal TPS totals with external stock and industry forecasts. Which system serves them?", o: ["TPS using OLTP (Fine granularity)", "Operational CRUD Ledger", "EIS using OLAP (Coarse granularity)", "Appendix F Case Simulator"], a: 2, e: "Strategic executives use EIS (Executive Information System) with OLAP, Knowledge & Coarse granularity. Note: Appendix F is explicitly NOT tested on exams." },
+  { c: "W2", q: "Which 4 analytical capabilities belong inside a Managerial Decision Support System (DSS)?", o: ["Create, Read, Update, Delete", "What-if, Sensitivity, Goal seeking, Optimization", "Consolidation, Drill-down, Slice-and-dice, Pivot", "Estimation, Affinity, Cluster, Classification"], a: 1, e: "DSS models TPS info using What-if, Sensitivity, Goal seeking, and Optimization (CRUD = TPS; Drill-down/Pivot = Dashboards; Cluster/Affinity = Mining)." },
+
+  // W3
+  { c: "W3", q: "Which business process is Customer-Facing rather than Business-Facing?", o: ["Creating annual budgets and internal staff training", "Processing an insurance claim or hotel reservation", "Running internal strategic planning sessions", "Approving internal supply purchasing"], a: 1, e: "Customer-Facing processes deliver directly to external buyers (orders, billing, bank loans, insurance claims, gov't grants, hotels, airlines)." },
+  { c: "W3", q: "Progressive Insurance redesigned claims workflow across organizational boundaries, cutting cycles from 3-8 weeks to 30 min-3 hours. Which technique is this?", o: ["Operational Automation", "Managerial Streamlining", "Strategic Business Process Reengineering (BPR)", "MIS-Driven Software Retrofit"], a: 2, e: "BPR redesigns workflow within and between organizations ('airplane vs. road') at the Strategic level—and processes MUST drive MIS." },
+  { c: "W3", q: "An AI learns to cool a data center via trial-and-error rewards WITHOUT any external training dataset. Which ML type is this?", o: ["Supervised Learning", "Unsupervised Learning", "Transfer Learning", "Reinforcement Learning"], a: 3, e: "Reinforcement Learning operates WITHOUT external training data (games, energy optimization). Supervised = labeled; Unsupervised = unlabeled." },
+
+  // W4
+  { c: "W4", q: "Dell eliminated distributors and retailers to sell PCs directly online for $800 instead of IBM's $1,200 4-step chain. What is Slide 16 illustrating?", o: ["Showrooming", "Disintermediation", "Click Fraud", "Tacit Knowledge Transfer"], a: 1, e: "Disintermediation removes middlemen (IBM $1,200 [4 steps] -> Dell/Walmart $1,000 [3] -> Dell Direct $800 [2])." },
+  { c: "W4", q: "Someone shares a false health rumor online sincerely believing it is true—with zero intent to deceive anyone. What term applies?", o: ["Disinformation", "Misinformation", "Typosquatting", "Hitbot Fraud"], a: 1, e: "Misinformation = false WITHOUT intent to deceive. Disinformation = false WITH intent to deceive." },
+  { c: "W4", q: "Which B2C business forms match T.J. Maxx, Barnes & Noble, and Google in exact slide order?", o: ["Pure-Play, Brick-and-Mortar, Click-and-Mortar", "Brick-and-Mortar, Click-and-Mortar, Pure-Play", "Click-and-Mortar, Pure-Play, Brick-and-Mortar", "Brick-and-Mortar, Pure-Play, Click-and-Mortar"], a: 1, e: "T.J. Maxx = Brick-and-Mortar (physical), Barnes & Noble = Click-and-Mortar (both), Google = Pure-Play (online only)." },
+
+  // W5
+  { c: "W5", q: "During a hurricane, a bank switches to a backup facility holding an exact real-time replica of active transaction data. Which term describes this?", o: ["Failback", "Cold Site Recovery", "Failover", "Fault Tolerance"], a: 2, e: "Failover uses a redundant storage server with an exact real-time replica. Fault tolerance = zero-downtime auto takeover; Failback = primary resumes." },
+  { c: "W5", q: "An application must run smoothly across different hardware devices AND operating system platforms without rewrites. Which Agile MIS trait is this?", o: ["Scalability", "Maintainability", "Portability", "Serviceability"], a: 2, e: "Portability = runs across different devices OR software platforms. Scalability = Performance + Capacity planning; Maintainability = Agile sprints." },
+  { c: "W5", q: "Under Appendix A Hardware, which monitor is self-emitting (needs no backlight) and which device prints engineering schematics?", o: ["LCD monitor & Ink-jet printer", "OLED monitor & Plotter", "CRT monitor & Laser printer", "LED monitor & OMR scanner"], a: 1, e: "OLED displays emit light directly with no backlight, and a Plotter prints engineering/architectural schematics." },
+
+  // W6
+  { c: "W6", q: "Multiple Colorado state government agencies share an off-premise cloud designed for their shared public mission. Which deployment model is this?", o: ["Public Cloud", "Private Cloud", "Community Cloud", "Grid Cluster"], a: 2, e: "Week 6 exact slide example: Colorado state gov'ts and shared hospital groups = Community Cloud (multi-org shared mission off-premises)." },
+  { c: "W6", q: "Which cloud service layer targets End Users vs. Application Developers vs. Infrastructure/Network Architects?", o: ["SaaS -> Infra | PaaS -> Users | IaaS -> Devs", "SaaS -> End Users | PaaS -> App Devs | IaaS -> Infra/Net Architects", "IaaS -> End Users | SaaS -> App Devs | PaaS -> Architects", "PaaS -> End Users | IaaS -> App Devs | SaaS -> Architects"], a: 1, e: "Top to bottom on the Cloud Pyramid: SaaS = End Users, PaaS = Application Developers, IaaS = Infrastructure & Network Architects." },
+  { c: "W6", q: "Leaving one desktop + monitor on continuously draws at least what wattage, and IT energy uses up to what % of automotive CO2?", o: [">=25W/hr & 2% of auto CO2", ">=100W/hr & as much as 10% of auto CO2", ">=500W/hr & 40% of auto CO2", ">=50W/hr & 25% of auto CO2"], a: 1, e: "Week 6 numbers: Desktop+monitor left on continuously uses >=100W/hr, and IT energy compares to as much as 10% of automotive CO2." },
+
+  // W7
+  { c: "W7", q: "A retailer stores vast raw JSON logs, call audio, and sensor streams in their original untouched format until needed. What is this called?", o: ["Data Mart", "Data Warehouse", "Data Lake", "Operational RDBMS"], a: 2, e: "Data Lake holds vast RAW original-format data until needed. Warehouse stores cleansed/structured analytical DBs; Mart is a department subset." },
+  { c: "W7", q: "An online store analyzes YOUR website purchases and click actions to suggest complementary products. Which engine is this?", o: ["Collaborative Filtering", "Recommendation Engine", "Cluster Analysis", "Blockchain Proof-of-Stake"], a: 1, e: "Recommendation Engine analyzes a single customer's website purchases & actions for complementary items. Collaborative Filtering compares to OTHER users." },
+  { c: "W7", q: "Which key can be EITHER a single field OR a group of fields uniquely identifying a row, and how many Physical views exist?", o: ["Foreign Key | Many Physical views", "Primary Key | Exactly ONE Physical view", "Primary Key | Many Physical views", "Validation Key | Zero Physical views"], a: 1, e: "Primary Key = field (or group of fields) uniquely identifying a record. Every DB has ONE Physical view on disk & MANY Logical views." },
+
+  // W8
+  { c: "W8", q: "Under which MDM policy does the company pay for the phone, keep PARTIAL control, and still allow personal use?", o: ["BYOD (Bring Your Own Device)", "CYOD (Choose Your Own Device)", "COPE (Company-Issued, Personally Enabled)", "MAM (Mobile Application Sandbox)"], a: 2, e: "COPE = corporate-owned, costs $, Partial control, personal use OK. CYOD = Complete control (no personal). BYOD = saves $, Zero control." },
+  { c: "W8", q: "Which EMM pillar protects encrypted data AT REST, IN MOTION, and IN USE, and what does GIS power?", o: ["MAM & GIS powers AVL", "MDM & RFID powers TCP/IP", "MIM & GIS powers LBS (Location-Based Services)", "WEP & WPA security rules"], a: 2, e: "EMM = MDM (Device) + MAM (Apps) + MIM (encrypted information at rest, in motion, in use). GPS -> AVL; GIS -> LBS." },
+  { c: "W8", q: "Arrange the TCP/IP 4-Layer Protocol Stack from TOP (Layer 4) to BOTTOM (Layer 1):", o: ["Transport (TCP) -> Applications (HTTP) -> Link (FDDI) -> Internet (IP)", "Applications (HTTP/SMTP) -> Transport (TCP) -> Internet (IP) -> Link (Ethernet/FDDI)", "Internet (IP) -> Link (Ethernet) -> Transport (TCP) -> Applications (FTP)", "Link (Ethernet) -> Internet (IP) -> Transport (TCP) -> Applications (HTTP)"], a: 1, e: "4. Applications (FTP, SMTP, Telnet, HTTP, SNTP) -> 3. Transport (TCP) -> 2. Internet (IP) -> 1. Network Interface / Link (Ethernet, Token Ring, FDDI)." },
+
+  // W9
+  { c: "W9", q: "A shoe brand buys its own rubber plantations and leather tanneries to cut costs & secure supply. Which integration is this?", o: ["Forward Integration", "Backward Integration", "Analytical CRM Integration", "Cloud EAI Migration"], a: 1, e: "Backward integration moves closer to SUPPLIERS/primary production to cut costs & secure supply. Forward moves closer to customers." },
+  { c: "W9", q: "On Slide 63 ('Primary Users' of Enterprise Apps), which exact user group maps to SCM (Supply Chain Management)?", o: ["Accounting, Finance, Logistics, Production", "Sales, Marketing, Customer Service", "Customers, Resellers, Partners, Suppliers, Distributors", "CIO, CDO, CTO, HR Directors"], a: 2, e: "Exact Slide 63 Table: SCM = Customers, Resellers, Partners, Suppliers, Distributors! CRM = Sales/Mktg/Service. ERP = Acctg/Fin/Logistics/Production." },
+  { c: "W9", q: "According to Slide 17's SCM Technology Map, which technologies map to Procurement vs. Logistics?", o: ["Drones -> Procurement | 3D Printing -> Customer Service", "3D Printing -> Procurement | RFID & Drones -> Logistics", "CRM Chatbots -> Procurement | CAD -> Accounting", "ERP Payroll -> Logistics | Blockchain -> HR Training"], a: 1, e: "Slide 17 SCM Map: 3D Printing -> Procurement | RFID & Drones -> Logistics | Robotics & Blockchain -> Materials Mgmt & Logistics." },
+
+  // W10
+  { c: "W10", q: "Regulators demand WHY an AI loan model rejected an applicant, AND documentation of HOW its training data was built. These are:", o: ["AI Transparency & AI Hallucination", "AI Explainability & AI Transparency", "Nonrepudiation & Typosquatting", "Data Scraping & Data Harvesting"], a: 1, e: "Explainability = WHY AI decided; Transparency = HOW it was built/trained; Hallucination = fabricating fake text/images/sources." },
+  { c: "W10", q: "Which E-Policy ensures Nonrepudiation (so users cannot deny actions) and defends against Typosquatting & Name Stealing?", o: ["Information Privacy Policy (GDPR/FIPs)", "Ethical Computer Use Policy", "Acceptable Use Policy (AUP)", "Workplace Monitoring Policy"], a: 2, e: "Acceptable Use Policy (AUP) establishes Nonrepudiation, AI rules, Typosquatting, Website name stealing & tracks Internet censorship." },
+  { c: "W10", q: "Which intellectual property example matches: Spotify, TikTok choreography, iPhone, and Netflix?", o: ["IP, Copyright, Patent, DRM", "DRM, Patent, Copyright, IP", "Patent, Copyright, DRM, Trade Secret", "Copyright, DRM, Trademark, Counterfeit"], a: 0, e: "Slide examples: Spotify = Intellectual Property (IP), TikTok choreography = Copyright, iPhone = Patent, Netflix = Digital Rights Management (DRM)." },
+
+  // W11
+  { c: "W11", q: "Typing your real bank's exact URL gets silently rerouted to a fake lookalike website with no phishing email. Which attack is this?", o: ["Phishing", "Pharming", "Dumpster Diving", "Privilege Escalation"], a: 1, e: "Pharming reroutes requests for LEGITIMATE websites to false websites! Phishing arrives via fake email (Expedition = spam + spoofing)." },
+  { c: "W11", q: "Order the 3 Authentication Factors from LEAST effective to MOST effective under IT Security Area 1:", o: ["Has (Smart Card) -> Knows (Password) -> Biometrics", "Biometrics -> Tokens -> Passwords", "What user Knows (password) -> What user Has (Tokens/Cards) -> What IS PART of user (Biometrics)", "Content Filtering -> Firewall -> Intrusion Detection"], a: 2, e: "Knows (password — weakest, >50% help-desk resets) -> Has (Tokens/Cards) -> Is part of user (Biometrics — strongest)." },
+  { c: "W11", q: "What is the #1 Information Security issue, and how do Security Policies differ from an Information Security Plan?", o: ["Old hardware; Policies = how implemented vs Plan = rules", "PEOPLE; Policies = written org rules vs Plan = HOW the org implements rules", "Hackers; Policies = firewalls vs Plan = biometrics", "Encryption; Policies = backups vs Plan = phishing filters"], a: 1, e: "#1 security issue is PEOPLE (not tech). Policies = the security rules; Plan = HOW the organization implements those rules." },
+
+  // W12
+  { c: "W12", q: "On Slide 17's Porter's Five Forces Table, which pairing accurately shows a WEAK force vs. a STRONG force?", o: ["Buyer Power: Single consumer buying milk (Weak) vs. Hotel chain (Strong)", "Substitutes: Cancer drugs (Weak) vs. McDonald's coffee (Strong)", "New Entrants: Dog walking (Weak) vs. Pro hockey team (Strong)", "Rivalry: Coffee shop (Weak) vs. Dept. of Motor Vehicles (Strong)"], a: 1, e: "Weak = fewer rivals (Hotel buying milk, Airline engine maker, Cancer drugs, Pro hockey team, DMV). Strong = more rivals (Single milk buyer, Pencil maker, McDonald's coffee, Dog walking, Coffee shop)." },
+  { c: "W12", q: "Under Porter's 3 Generic Strategies, how do Walmart (ECR), Apple, Payless Shoes, and Tiffany & Co. classify?", o: ["Walmart = Focused Niche; Apple = Low-Cost; Tiffany = Broad Low-Cost", "Walmart = Broad Low-Cost; Apple = Broad Differentiation; Payless & Tiffany = Focused Niche (Low & High)", "Payless = Broad Low-Cost; Walmart = Differentiation; Hilton OnQ = Substitutes", "All four compete strictly under Broad Differentiation"], a: 1, e: "Generic Strategies: Low-Cost (Walmart ECR) | Differentiation (Google, Apple, Neiman Marcus) | Focus Niche (Hilton OnQ, Payless [low], Tiffany [high])." },
+  { c: "W12", q: "Why are strategic Information Systems considered temporary competitive advantages, and which SWOT factors are External?", o: ["Hardware breaks fast; Weaknesses & Threats", "Rivals quickly copy/retaliate so IS becomes survival baseline; Opportunities & Threats", "Customers dislike new software; Strengths & Opportunities", "Laws ban all patents; Strengths & Weaknesses"], a: 1, e: "Competitors quickly copy strategic IS, turning them into baseline survival tools. SWOT: Internal = Strengths/Weaknesses; External = Opportunities/Threats." }
+];
+
+// Atomic Plain-English Quizlet Cards across ALL 12 Weeks
+const CARDS = [
+  // W1 (10 cards)
+  { c: "W1", q: "Fourth Industrial Revolution", a: "Blends digital, physical & biological worlds\n(AI, IoT, blockchain, robotics, 5G, biotech)\nBuilds directly on the 3rd IR (digital revolution)" },
+  { c: "W1", q: "IoT vs. Machine-to-Machine (M2M)", a: "IoT (Internet of Things) = any Internet device enhancing performance without human intervention\nM2M = 2+ devices sharing data wired or wirelessly without human intervention" },
+  { c: "W1", q: "Data -> Information -> BI -> Knowledge", a: "Data ('1 item') -> Info ('Most sales Dec')\n-> BI ('Dec +10% rates & East Coast storms')\n-> Knowledge ('Run Nov-Dec promo for +10% sales')\nKnowledge Assets = human/structural/recorded; Worker interprets/analyzes" },
+  { c: "W1", q: "Structured vs. Unstructured Data (+ Trap!)", a: "Structured = fixed length/type/format (POS, sensors, clickstream, accounting forms)\nUnstructured = undefined text/media (photos, video, emails, satellite/radar)\nEXAM TRAP: BOTH can be machine- OR human-generated!" },
+  { c: "W1", q: "Dynamic vs. Static Report", a: "Report = data organized in a structured format\nDynamic = updates automatically during creation\nStatic = created once from unchanging data" },
+  { c: "W1", q: "Data Analyst vs. Data Scientist", a: "Data Analyst = math/stats + Excel + SQL + Subject Matter Expertise (SME)\nData Scientist = all Analyst skills PLUS Python & R" },
+  { c: "W1", q: "4 Vs of Big Data (Slide 12 Benchmarks)", a: "Volume = scale (2.5 quintillion bytes/day)\nVariety = forms (90% created is unstructured)\nVelocity = streaming speed (72h YouTube, 200k IG/min)\nVeracity = uncertainty/noise (1 in 3 distrust; $3.1T/yr cost)" },
+  { c: "W1", q: "Data Silo vs. Data Democratization", a: "Data Silo = isolated department blocking cross-functional work\nDemocratization = data collected, analyzed & accessible to all\n6 Silo-Free Depts: Accounting, Finance, HR, Marketing, Operations, Sales" },
+  { c: "W1", q: "Systems Thinking & MIS (+ Focus Shifts)", a: "Monitors Input -> Process -> Output <-> Feedback (bidirectional controls)\nProduces Goods vs. Services & eliminates departmental silos\nShifts: Amazon (books), Netflix (mailboxes), Zappos (shoes)" },
+  { c: "W1", q: "4 Analytics Types & MIS Executives", a: "Descriptive (past) | Diagnostic (why) | Predictive (future) | Prescriptive (best action: airline pricing)\nCIO = Strategic alignment | CDO = what info captured/retained/analyzed/shared\nCTO = speed/throughput/accuracy/availability/reliability | CSO/CPO/CKO" },
+
+  // W2 (7 cards)
+  { c: "W2", q: "3 Decision Levels (Op / Mgr / Strat)", a: "Structured (Operational) = established processes exist\nSemistructured (Managerial) = partial procedures, not enough alone\nUnstructured (Strategic) = ZERO rules or procedures exist" },
+  { c: "W2", q: "CSFs vs. KPIs (Critical Success Factors vs. KPIs)", a: "CSFs = crucial steps to reach goals (high quality, lower cost, hire/retain talent)\nKPIs = quantifiable numbers measuring CSF progress (turnover %, 1st-min help-desk %, returns)" },
+  { c: "W2", q: "Efficiency vs. Effectiveness MIS Metrics", a: "Efficiency = MIS ITSELF (throughput, speed, availability, accuracy, response time)\nEffectiveness = BUSINESS IMPACT (usability, customer sat., conversion rates, ROI/break-even)\nIdeal = Upper-Right Corner (High + High)" },
+  { c: "W2", q: "Benchmarking & Decision Model", a: "Benchmarking = continuously comparing results against optimal baseline benchmarks\nModel = simplified abstraction of reality (calculates risks, uncertainty, variables, time)" },
+  { c: "W2", q: "6-Step Decision-Making Process", a: "1. Problem ID -> 2. Data Collection (facts, not rumors) -> 3. Solution Gen\n-> 4. Test (feasibility, suitability, acceptability) -> 5. Select -> 6. Implement (evaluate/loop)" },
+  { c: "W2", q: "TPS (OLTP) vs. DSS (OLAP) vs. EIS", a: "TPS/OLTP (Op, Fine info): daily transactional CRUD from source docs\nDSS/OLAP (Mgr, BI): models TPS via What-if, Sensitivity, Goal seeking, Optimization\nEIS (Strat, Coarse knowledge): TPS + External Industry/Stock outlook" },
+  { c: "W2", q: "Digital Dashboards, 3 Challenges & App F Rule", a: "Dashboard = interactive CSF/KPI view (pie, bar, histogram, sparklines, time-series)\n3 Challenges: big data analysis, rapid decisions, Porter/forecasting techniques\nAppendix F (Slides 32-43): explicitly 'Not included in exams'" },
+
+  // W3 (9 cards)
+  { c: "W3", q: "Customer-Facing vs. Business-Facing Processes", a: "Customer-Facing = delivered to external buyers (orders, billing, bank loans, insurance claims, gov't grants, hotel, airline)\nBusiness-Facing = invisible internal ops (planning, budgets, training, purchasing)" },
+  { c: "W3", q: "BPMN Shapes & As-Is vs. To-Be", a: "BPMN = Business Process Model and Notation\n4 Shapes: Event (circle), Activity (rounded rect), Gateway (diamond), Flow (arrow)\nAs-Is = current state | To-Be = improved state (Burger Combo)" },
+  { c: "W3", q: "Golden Rule & Order-to-Delivery (5 Steps)", a: "Best Practice = Business processes drive MIS | Worst = MIS drives processes\nOrder-to-Delivery: Campaign/inventory -> Order/notify -> Manufacture -> Deliver/bill -> Support" },
+  { c: "W3", q: "Automation/RPA vs. Streamlining vs. BPR", a: "Op: Automation & Robotic Process Automation (AI/ML repeatable tasks)\nMgr: Streamlining cuts Bottlenecks (capacity limit) & Redundancies (repeated steps)\nStrat: BPR redesigns workflows within/between orgs (Progressive: 3-8 wks -> 30m-3h)" },
+  { c: "W3", q: "Weak AI vs. Strong AI / AGI & 6 AI Branches", a: "AI simulates learning, reasoning & self-correction\nWeak = 1 narrow task vs. Strong/AGI = any human intellectual task\n6 Branches: ML, Neural Nets/Deep Learning, NLP, Computer Vision, Expert Systems, Robotics" },
+  { c: "W3", q: "Algorithms & Traditional Prog vs. ML", a: "Black Box = unexplainable AI logic | Genetic = survival-of-fittest optimization\nTraditional: Code + Input -> Pre-programmed output\nMachine Learning: Input Data + Learning Algorithms -> Model decision" },
+  { c: "W3", q: "4 Machine Learning Types (Slides 31-32)", a: "Supervised = labeled data (stocks, images)\nUnsupervised = unlabeled data (marketing, recommendations)\nTransfer Learning = reuse knowledge across tasks (vision/NLP)\nReinforcement = trial/feedback WITHOUT external training data (games, energy)" },
+  { c: "W3", q: "Overfitting vs. Underfitting", a: "Overfitting = memorizes training data too tightly and fails on new data\nUnderfitting = model too simple, misses patterns and makes poor predictions" },
+  { c: "W3", q: "4 NLP Tasks & Human vs. ML Biases", a: "4 NLP Tasks: Text Gen (ChatGPT), Part-of-Speech Tagging (Grammarly), Sentiment, Text Classification (spam)\nHuman Biases: Affinity, Conformity, Confirmation, Name\n4 ML Biases (SPMV): Sample, Prejudice, Measurement, Variance" },
+
+  // W4 (10 cards)
+  { c: "W4", q: "Digital Darwinism & Innovator's Dilemma", a: "Digital Darwinism = failing to adapt kills companies (Polaroid)\nInnovator's Dilemma = adopting disruption without destroying current customer ties" },
+  { c: "W4", q: "Disruptive vs. Sustaining Technology", a: "Disruptive = enters low end & reshapes/destroys markets (steamboats, transistor radios, Intel 8088)\nSustaining = incremental upgrades for existing buyers" },
+  { c: "W4", q: "Internet vs. WWW & Net Neutrality", a: "Internet = global network (US Dept of Defense)\nWWW = multimedia docs via HTML (Hypertext Markup Language)\nNet Neutrality = equal traffic speed vs. Fast lanes = paid priority" },
+  { c: "W4", q: "Ebusiness vs. Ecommerce & Disintermediation", a: "Ecommerce (buy/sell online) is a SUBSET of Ebusiness (all digital ops); Web 1.0 = 1991-2003\nSlide 16 Price Drop: IBM $1,200 (4 steps) -> Dell/Walmart $1,000 (3) -> Dell Direct $800 (2)" },
+  { c: "W4", q: "Richness vs. Reach, Customization & Long Tail", a: "Richness = detail depth | Reach = audience size\nCustomization = user's specs vs. Personalization = stored preferences\nLong Tail = selling niche items beyond top hits" },
+  { c: "W4", q: "3 B2C Forms (Slide Examples) & 4 Models", a: "Brick-and-Mortar (physical): T.J. Maxx\nClick-and-Mortar (both): Barnes & Noble | Pure-Play (online): Google\n4 Models: B2B, B2C, C2B, C2C (6 Forms: Content, Infomediaries, Marketplaces, Portals, Service, Brokers)" },
+  { c: "W4", q: "Web Metrics, SEO & Click Fraud / Hitbots", a: "Interactivity (time/pages viewed, repeat visits), Stickiness, Showrooming, Heat map\nTraffic analytics (server efficiency) vs. eBusiness analytics (channel effectiveness)\nSEO: Organic (unpaid) vs. Paid | Click fraud & Hitbots waste ad spend" },
+  { c: "W4", q: "Web 2.0, Explicit vs. Tacit (KMS) & Crowds", a: "Web 2.0 = Collaboration, Sharing, Free (Open vs Closed, Native ads, Async email vs Sync IM)\nExplicit = documented manuals vs. Tacit = know-how in heads\nCrowdsourcing (wisdom) vs. Crowdfunding (Internet money; DTC)" },
+  { c: "W4", q: "Misinfo vs. Disinfo & Metcalfe's Law", a: "Misinformation = false WITHOUT intent vs. Disinformation = WITH intent (Fake news = clickbait)\nMetcalfe's Law: Network value V proportional to n^2 (Network effect)\nFolksonomy (#hashtags), Microblogging (140-200 chars), Wiki" },
+  { c: "W4", q: "Web 1.0 -> 2.0 -> 3.0 & Web Iceberg (Slide 47)", a: "Web 3.0 = Semantic Web (Tim Berners-Lee), Chatbots (Turing Test, Alan Turing 1950), Deepfake\nIceberg: Regular Web (indexed) -> Deep Web (unindexed DBs/portals) -> Dark Web (masked IPs, special browser)" },
+
+  // W5 (7 cards)
+  { c: "W5", q: "Fault Tolerance vs. Failover vs. Failback", a: "Fault Tolerance = instant automatic takeover with ZERO loss/downtime\nFailover = backup server provides EXACT real-time replica of active data\nFailback = primary machine resumes operations after repair" },
+  { c: "W5", q: "Hot / Warm / Cold DRP Sites & Cost Curve", a: "Hot Site = fully equipped, move-in ready immediately\nWarm Site = has IT hardware, needs configuration/setup\nCold Site = empty space, zero computer hardware\nOptimal DRP = intersection of rising unavailability & falling recovery costs" },
+  { c: "W5", q: "Business Continuity Planning (BCP) — 4 Parts", a: "Goal: restores critical business operations within preset time\n4 Parts: DRP + BIA (Business Impact Analysis)\n+ Emergency Notification + Technology Recovery Strategies" },
+  { c: "W5", q: "7 Characteristics of an Agile MIS Infrastructure", a: "1. Accessibility | 2. Availability (continuous) | 3. Maintainability (Agile sprints)\n4. Portability (across devices OR OS platforms) | 5. Reliability (accuracy)\n6. Scalability (Performance + Capacity) | 7. Usability (+ Serviceability)" },
+  { c: "W5", q: "Clients vs. Servers & System vs. App Software", a: "Clients: PDA, laptop, tablet, desktop, workstation | Servers: Minicomputer, mainframe, supercomputer\nSystem SW: OS (Windows, Mac, Linux) + 8 Utilities (crash-proof, disk, encrypt, recovery, etc.)\nApplication SW: 10 categories (browser, comm, data mgmt, email, spreadsheet, word, etc.)" },
+  { c: "W5", q: "CPU, RAM vs. ROM & Storage Units (App A)", a: "CPU = Control Unit (directs HW) + ALU (math/logic); MHz/GHz; 1 Byte = 8 bits\nRAM = volatile primary memory | Cache = ultra-fast | ROM = non-volatile firmware\nUnits (x1,024): KB -> MB -> GB -> TB (50k trees) -> PB (200 PB = 1995 tape) -> EB" },
+  { c: "W5", q: "Input & Output Devices (Appendix A)", a: "OMR (Optical Mark Reader = MC bubble exams) vs. OCR (text-to-digital); POS\nMonitors: CRT / LCD / LED / OLED (self-emitting, no backlight needed)\nPrinters: ink-jet, laser, multifunction, plotter (engineering schematics), 3D" },
+
+  // W6 (5 cards)
+  { c: "W6", q: "Moore's Law, CSR & Green Lifecycle", a: "Moore's Law = chip performance/$ doubles every 18 months\nCSR = Corporate Social Responsibility\nGreen Cycle: Make -> Use -> Reuse -> Repair -> Recycle" },
+  { c: "W6", q: "3 Environmental Effects & Week 6 Numbers", a: "Energy = IT uses as much as 10% of automotive CO2\nCarbon = desktop + monitor left on continuously uses >=100W/hr\nEwaste = toxic hardware needing sustainable disposal" },
+  { c: "W6", q: "Grid vs. Virtualization vs. Cloud (+ 9 Benefits)", a: "Grid = often geographically dispersed PCs on 1 problem\nVirtualization = multiple VMs on 1 PC (cuts Data Center space & CO2)\nCloud = Internet-hosted compute/data (Cost, Flex, Reliability, Portability, Capacity, Backup, Scale, Avail, Access)" },
+  { c: "W6", q: "4 Cloud Deployments & Slide Examples", a: "Private = single org on-premises (banks/gov't)\nPublic = multi-tenant off-premises (Amazon EC2, Azure)\nHybrid = Private + Public mix\nCommunity = multi-org shared mission off-premises (hospitals, Colorado state gov'ts)" },
+  { c: "W6", q: "Cloud Service Pyramid (SaaS / PaaS / IaaS)", a: "SaaS (Top — Software as a Service) -> End Users\nPaaS (Mid — Platform as a Service) -> Application Developers\nIaaS (Base — Infrastructure as a Service) -> Infrastructure & Network Architects" },
+
+  // W7 (8 cards)
+  { c: "W7", q: "Data Governance, Steward, Validation & Latency", a: "Governance = overall data mgmt | Steward = enforces data policies\nValidation = checks rules before DB entry\nLatency = time delay to store or retrieve data" },
+  { c: "W7", q: "5 Data Quality Traits & 5 RDBMS Benefits", a: "Quality (AC-CTU): Accurate, Complete, Consistent, Timely, Unique\nTypes: Quantitative, Categorical (alphanumeric text), Dates, Boolean, Multimedia\n5 RDBMS Benefits: Flex, Scale, Reduces Redundancy, Integrity, Security (passwords/access)" },
+  { c: "W7", q: "Relational Model, SQL, Entity, Attribute, Record", a: "2D tables queried by SQL (Structured Query Language); Metadata in Data Dictionary\nEntity = person, place, thing, TRANSACTION, or event\nAttribute = Column | Record = Row" },
+  { c: "W7", q: "Primary Key vs. Foreign Key & Views/Constraints", a: "Primary Key = field (OR GROUP OF FIELDS) uniquely identifying a row\nForeign Key = PK of another table linking two tables\n1 Physical view (disk) vs. many Logical views | Relational vs. Business-Critical (30-day return, A-F)" },
+  { c: "W7", q: "Data Warehouse vs. Mart vs. Lake & ETL", a: "Warehouse = analytical DB fed by operational DBs | Mart = subset | Lake = vast RAW original format\nETL (Extraction, Transformation, Loading) pulls multi-source data, cleanses dirty data & builds Data Cubes" },
+  { c: "W7", q: "Collaborative Filtering vs. Recommendation Engine", a: "Collaborative Filtering = matches similarity to OTHER USERS ('people like you liked...')\nRecommendation Engine = analyzes customer's WEBSITE PURCHASES & ACTIONS for complementary items" },
+  { c: "W7", q: "4 Data Mining Techniques & 4 Dashboard Ops", a: "Mining: Estimation, Affinity Grouping, Cluster Analysis (mutually exclusive), Classification\nDashboards: Consolidation <-> Drill-down, Slice-and-dice, Pivot" },
+  { c: "W7", q: "Blockchain Structure, Consensus & 3 Benefits", a: "Block Chain = Data + Hash + Previous Hash (Block 1 Genesis = 0000)\nConsensus: Proof-of-Work (mining: avoid double-spend + reward) vs. Proof-of-Stake\n3 Benefits: Immutability, Digital Trust, IoT" },
+
+  // W8 (10 cards)
+  { c: "W8", q: "Digital Ecosystem: 4 Characteristics & 4 Perks", a: "Characteristics: Data-driven, Interconnectivity, Interdependence, Scalability\nPerks: Economies of scale, Network effects, Data-driven insights, Switching costs/stickiness" },
+  { c: "W8", q: "LAN / MAN / WAN & P2P vs. Client/Server", a: "LAN (City Library) | MAN (University Campus) | WAN (region/Internet)\nTopologies: Bus, Star, Ring, Hybrid, Wireless\nP2P (no central server) vs. Client/Server (Network Operating System + Packet-switching & Router)" },
+  { c: "W8", q: "Wire vs. Wireless Media & Mobile vs. Wireless", a: "Wire: Twisted-pair (10Base-T), Coaxial, Fiber-optic (speeds x1,000: Kbps/Mbps/Gbps)\nWireless: natural parts of Earth's environment (air/radio)\nMobile = travels with user vs. Wireless = no wires" },
+  { c: "W8", q: "TCP/IP 4-Layer Protocol Stack (Slides 17-18)", a: "4. Applications: FTP, SMTP, Telnet, HTTP, SNTP\n3. Transport: TCP (packet assembly)\n2. Internet: IP (addressing & routing)\n1. Network Interface / Link: Ethernet, Token Ring, FDDI" },
+  { c: "W8", q: "Wi-Fi Terms, 5G vs. Wi-Fi 6 & Cell Numbers", a: "Wi-Fi: WAP (Access Point), SSID (network name), IEEE GHz bands | Wi-Fi 6 = 9.6 Gbps\n5G = 1.5 Gbps within 90m, 4x capacity, millions IoT\nSatellites = 22,000 miles | Cellular Cells = ~10 sq mi" },
+  { c: "W8", q: "Network Security (WEP vs. WPA) & 3 Rules", a: "IAM (Identity & Access Mgmt), SSL + Digital Cert + HTTPS/SHTTP\nWEP = encryption ALGORITHM vs. WPA = security PROTOCOL\n3 Rules: Right equipment, Ongoing process, Not all threats purposeful" },
+  { c: "W8", q: "AR / VR / MR & IT Consumerization / Fast Data", a: "AR = digital overlay on physical world | VR = 3D sim | MR = VR + AR\nIT Consumerization = blending personal devices AND apps at work\nFast Data = real-time analytics on smaller datasets" },
+  { c: "W8", q: "Spatial Tech: RFID, GPS (AVL) & GIS (LBS)", a: "RFID = Radio Frequency Identification tags + readers\nGPS -> AVL (Automatic Vehicle Location: where trucks are)\nGIS -> LBS (Location-Based Services: nearby maps/services)" },
+  { c: "W8", q: "Enterprise Mobility Mgmt (EMM) & Digital Divide", a: "EMM = MDM (device support) + MAM (app policies) + MIM (encrypted data at rest, in motion, in use)\nDigital Divide (access gap) | Inclusion (equal access) | Literacy (eval info) | Accessibility (disabilities)" },
+  { c: "W8", q: "BYOD vs. CYOD vs. COPE (Slide 52)", a: "BYOD (Bring Your Own) = saves company $, ZERO control\nCYOD (Choose Your Own) = costs company $, COMPLETE control (no personal use)\nCOPE (Company-Issued, Personally Enabled) = costs $, PARTIAL control (personal OK)" },
+
+  // W9 (6 cards)
+  { c: "W9", q: "EAI & Forward vs. Backward Integration", a: "EAI = Application (UX) + Data integration + Common Repository linking SCM, CRM, ERP\nForward = closer to customers (sales control/margins)\nBackward = closer to suppliers/production (cut cost/secure supply)" },
+  { c: "W9", q: "5 SCM Activities, Tech Map & CAD/CAM/EPC", a: "5 Steps: Plan -> Source -> Make -> Deliver -> Return (+ 3 Opt Models)\nSlide 17: 3D Printing -> Procurement | RFID (EPC tag) & Drones -> Logistics | Robotics & Blockchain -> Materials/Logistics\nCAD/CAM = Design/Manufacturing | 4D Printing = self-assembles" },
+  { c: "W9", q: "CRM 4 Players, RFM Metrics & CLV", a: "4 Players: Lead, Contact, Account (incl. COMPETITORS), Sales Opportunity\nRFM = Recency, Frequency, Monetary value\nProfitability (1 period) vs. CLV (Customer Lifetime Value = total net profit; + Chatbot analytics)" },
+  { c: "W9", q: "Operational vs. Analytical CRM & 3 Tiers", a: "Operational (Front-Office): Marketing (Cross vs. Up-sell), Sales Force Auto (9 steps), Service (ACD/IVR)\nAnalytical (Back-Office): Data Warehouse/Mining, personalization, segmentation\n3 Tiers: Reporting (what) -> Analyzing (why) -> Predicting (future)" },
+  { c: "W9", q: "Core ERP vs. Extended ERP & 6 ERP Costs", a: "Core (Internal 3): Accounting/Finance, Production/Materials Mgmt, HR\nExtended (External 4): BI, CRM, SCM, Ebusiness (Elogistics, Eprocurement)\n6 Costs: Software, Consulting, Rework, Customization, Integration, Testing/Training (+ Legacy)" },
+  { c: "W9", q: "Slide 63 Table: CRM vs. SCM vs. ERP Users", a: "CRM Users: Sales, Marketing, Customer Service\nSCM Users: Customers, RESELLERS, Partners, Suppliers, Distributors\nERP Users: Accounting, Finance, Logistics, Production" },
+
+  // W10 (6 cards)
+  { c: "W10", q: "Confidentiality vs. Information Ethics vs. Privacy", a: "Confidentiality = authorized-only access\nInfo Ethics = moral issues WITH OR WITHOUT computers ('People have ethics, not info')\nPrivacy = right to be left alone, control personal possessions & consent" },
+  { c: "W10", q: "IP, Copyright, Patent, DRM & Pirated vs. Counterfeit", a: "IP (Spotify) | Copyright (TikTok choreography) | Patent (iPhone) | DRM (Netflix)\nPirated = illegally copied/cracked software\nCounterfeit = fake license/packaging carrying malware" },
+  { c: "W10", q: "Scraping vs. Harvesting, Ediscovery & 5 Concepts", a: "Scraping = webpage data to PC/sheet vs. Harvesting = multi-source automated business capture\nEdiscovery = digital records for litigation\n5 Concepts: Secrecy, Governance, Management, Compliance, Property" },
+  { c: "W10", q: "AI Ethics: Explainability, Transparency, Hallucination", a: "Explainability = WHY AI decided (opposite of unexplainable Black Box)\nTransparency = HOW model was built, trained & tested\nHallucination = fabricating false text, images or fake sources" },
+  { c: "W10", q: "Legal vs. Ethical 2x2 & E-Policies 1-3", a: "2x2: QI Legal+Ethical | QII Illegal/Ethical | QIII Legal/Unethical | QIV Illegal+Unethical\n1. Ethical Use (Informed & Consent, Click-fraud) | 2. Privacy (FIPs, GDPR/EU, Right to be forgotten)\n3. Acceptable Use (AUP): Nonrepudiation, AI rules, Typosquatting, Name stealing, Censorship" },
+  { c: "W10", q: "E-Policies 4-6 (Email, Social, Workplace Mon.)", a: "4. Email Privacy: Spam, Opt in/out (Sender PC -> Sender Srv -> Recip Srv -> Recip PC)\n5. Social Media: public posts & Cyberbullying policy\n6. Workplace Monitoring: SW/HW key loggers, key trapper, cookie, adware, spyware, clickstream" },
+
+  // W11 (6 cards)
+  { c: "W11", q: "#1 Security Issue, InfoSec vs. Cyber & 6 Hackers", a: "#1 ISSUE = PEOPLE (not technology!)\nInfoSec protects assets | Cybersecurity prevents/detects/responds to attacks\n6 Hackers: Black/White-hat, Cracker, Cyberterrorist, Hactivist, Script kiddies/bunnies (+ Pretexting, Dumpster diving)" },
+  { c: "W11", q: "Virus vs. Worm & Malware Types", a: "Virus = ATTACHES to host file (Backdoor, DoS/DDoS, Polymorphic, Trojan-horse)\nWorm = spreads STANDALONE without host\nMalware: Adware, Spyware, Scareware, Ransomware (demands money)" },
+  { c: "W11", q: "Phishing vs. Pharming", a: "Phishing = fraudulent email bait (Expedition = spam + spoofing)\nPharming = reroutes requests for LEGITIMATE websites to FALSE websites" },
+  { c: "W11", q: "Security Policies vs. Information Security Plan", a: "Security Policies = written organizational security RULES\nSecurity Plan = HOW the organization implements those policies" },
+  { c: "W11", q: "3 Primary IT Security Areas & 3 Auth Factors", a: "1. Auth & Authz (People): Knows (weakest) < Has (Tokens/Cards) < Is part of user (Biometrics strongest)\n2. Prevention & Resistance (Data): Content filtering (PII), Encryption (PKE, 2-Step SMS), Firewalls\n3. Detection & Response (Attacks): Intrusion detection software (24/7 monitoring)" },
+  { c: "W11", q: "High-Yield Cyber Stats (Breaches, CVEs & Sophos)", a: "Yahoo (3,000M), Marriott (323M), Equifax (145M); Global $15.63T (2029); Canada $3.82B->$4.78B\nCISO risk 90% | CVEs 30,735 | Downtime $100-$1M/hr | >50% help-desk passwords | FBI IC3\n2025 Sophos Ransomware: 32% vulnerabilities & 23% compromised credentials" },
+
+  // W12 (6 cards)
+  { c: "W12", q: "Competitive vs. First-Mover Advantage & Stakeholders", a: "IS advantage is TEMPORARY: rivals quickly copy/retaliate -> survival tools\nFirst-Mover = short-term market-share impact from being first\n6 Stakeholders: Partners/Suppliers, Shareholders, Community, Employees, Customers, Gov't" },
+  { c: "W12", q: "SWOT Analysis (Internal vs. External)", a: "Evaluates Project Position\nInternal = Strengths (helpful) & Weaknesses (harmful)\nExternal = Opportunities (helpful) & Threats (harmful)" },
+  { c: "W12", q: "Five Forces Key Concepts (Strategy Terms)", a: "Switching Cost = makes leaving painful (+ Loyalty Programs)\nEntry Barrier = cost/scale obstacle blocking newcomers\nProduct Differentiation = unique value vs. rivals (+ Supply Chain)" },
+  { c: "W12", q: "Slide 17 Five Forces: Weak vs. Strong Examples", a: "Weak Force = FEWER rivals | Strong Force = MORE rivals\nWeak: Hotel milk, Airline engine maker, Cancer drugs, Pro hockey team, DMV\nStrong: Single milk consumer, Pencil maker, McDonald's coffee, Dog walking, Coffee shop" },
+  { c: "W12", q: "Porter's 3 Generic Strategies (Slide Companies)", a: "Broad Low-Cost Leadership: Walmart (ECR)\nBroad Differentiation: Google, Apple, Neiman Marcus\nFocused Niche: Hilton (O n Q), Payless Shoes (low cost), Tiffany & Co. (high price)" },
+  { c: "W12", q: "Double-Meaning Acronym Trap (IP & POS)", a: "IP (W8) = Internet Protocol (TCP/IP, IP address)\nIP (W10) = Intellectual Property (Spotify, patents)\nPOS = Point of Sale (W1, W5); Part-of-Speech (W3) & Proof-of-Work/Stake (W7) spelled out" }
+];
+
+// Concise crisp pairs across ALL 12 Weeks (5 pairs/week = 60 pairs so every week filter plays!)
+const MATCH_BANK = [
+  // W1 (5)
+  { c: "W1", k: "IoT vs. M2M", v: "1 connected device vs. 2+ talking devices" },
+  { c: "W1", k: "Data Scientist Extra", v: "Adds Python & R on top of Excel/SQL" },
+  { c: "W1", k: "Prescriptive Analytics", v: "Best action (airline pricing model)" },
+  { c: "W1", k: "Veracity Benchmark", v: "1 in 3 distrust | $3.1T/yr cost" },
+  { c: "W1", k: "CDO Role", v: "Decides what info is captured/shared" },
+
+  // W2 (5)
+  { c: "W2", k: "Efficiency Metrics", v: "MIS itself (speed, uptime, throughput)" },
+  { c: "W2", k: "Effectiveness Metrics", v: "Business impact (cust. sat., ROI)" },
+  { c: "W2", k: "CSFs vs. KPIs", v: "Crucial steps vs. Quantifiable numbers" },
+  { c: "W2", k: "TPS (OLTP)", v: "Operational daily CRUD on source docs" },
+  { c: "W2", k: "DSS (OLAP)", v: "What-if, Sensitivity, Goal seek, Opt" },
+
+  // W3 (5)
+  { c: "W3", k: "Customer-Facing", v: "External buyer services (loans, hotels)" },
+  { c: "W3", k: "Golden Rule (W3)", v: "Processes MUST drive MIS" },
+  { c: "W3", k: "Progressive Ins.", v: "Strategic BPR (3-8 wks -> 30m-3h)" },
+  { c: "W3", k: "Reinforcement ML", v: "Learns WITHOUT external training data" },
+  { c: "W3", k: "Overfitting", v: "Memorizes train data, fails new data" },
+
+  // W4 (5)
+  { c: "W4", k: "Disruptive Tech", v: "Low-end destroyer (Intel 8088)" },
+  { c: "W4", k: "Dell Direct ($800)", v: "Disintermediation (cuts middlemen)" },
+  { c: "W4", k: "Barnes & Noble", v: "Click-and-Mortar (physical + web)" },
+  { c: "W4", k: "Explicit vs. Tacit", v: "Documented files vs. Inside heads" },
+  { c: "W4", k: "Misinfo vs. Disinfo", v: "False no intent vs. False with intent" },
+
+  // W5 (5)
+  { c: "W5", k: "Fault Tolerance", v: "Instant auto takeover with zero loss" },
+  { c: "W5", k: "Failover", v: "Backup holding exact real-time replica" },
+  { c: "W5", k: "Cold DRP Site", v: "Empty space, zero computer hardware" },
+  { c: "W5", k: "RAM vs. ROM", v: "Volatile memory vs. Non-volatile firmware" },
+  { c: "W5", k: "OLED Monitor", v: "Self-emitting pixels, no backlight" },
+
+  // W6 (5)
+  { c: "W6", k: "Moore's Law", v: "Perf/$ doubles every 18 months" },
+  { c: "W6", k: "Continuous Desktop", v: ">=100W/hr carbon benchmark" },
+  { c: "W6", k: "Virtualization", v: "Multi-VMs on 1 PC (less CO2)" },
+  { c: "W6", k: "Colorado State Gov'ts", v: "Community Cloud example" },
+  { c: "W6", k: "SaaS / PaaS / IaaS", v: "End Users / App Devs / Infra Arch." },
+
+  // W7 (5)
+  { c: "W7", k: "Primary vs. Foreign Key", v: "Unique ID/group vs. Link between tables" },
+  { c: "W7", k: "Data Lake", v: "Vast storage in raw original format" },
+  { c: "W7", k: "ETL", v: "Extract, Transform (cleanse), Load" },
+  { c: "W7", k: "Recommendation Engine", v: "Your website purchases -> complements" },
+  { c: "W7", k: "Genesis Block", v: "Hash = 0000 starting immutable chain" },
+
+  // W8 (5)
+  { c: "W8", k: "TCP/IP Top -> Bottom", v: "Apps -> Transport -> Internet -> Link" },
+  { c: "W8", k: "WEP vs. WPA", v: "Encryption algorithm vs. Security protocol" },
+  { c: "W8", k: "GPS vs. GIS", v: "AVL tracking vs. LBS location services" },
+  { c: "W8", k: "BYOD vs. CYOD", v: "Zero control ($) vs. Complete control" },
+  { c: "W8", k: "COPE (Slide 52)", v: "Corporate phone, partial control, personal OK" },
+
+  // W9 (5)
+  { c: "W9", k: "Backward Integration", v: "Closer to suppliers to cut costs" },
+  { c: "W9", k: "Slide 17 3D Printing", v: "Maps to Procurement in SCM" },
+  { c: "W9", k: "Operational vs. Analytical", v: "Front-office sales vs. Back-office mining" },
+  { c: "W9", k: "Core vs. Extended ERP", v: "Acctg/Prod/HR vs. BI/CRM/SCM/eBiz" },
+  { c: "W9", k: "Slide 63 SCM Users", v: "Customers, Resellers, Partners, Suppliers" },
+
+  // W10 (5)
+  { c: "W10", k: "AI Explainability", v: "Shows WHY model made its decision" },
+  { c: "W10", k: "AI Transparency", v: "Shows HOW model was built/trained" },
+  { c: "W10", k: "Scraping vs. Harvesting", v: "Site-to-PC vs. Multi-source automated" },
+  { c: "W10", k: "Netflix / TikTok", v: "DRM / Copyright examples" },
+  { c: "W10", k: "AUP (Policy 3)", v: "Nonrepudiation & Typosquatting" },
+
+  // W11 (5)
+  { c: "W11", k: "#1 Security Issue", v: "PEOPLE (not technology)" },
+  { c: "W11", k: "Virus vs. Worm", v: "Attaches to host vs. Spreads standalone" },
+  { c: "W11", k: "Phishing vs. Pharming", v: "Email bait vs. Reroutes legit websites" },
+  { c: "W11", k: "Policies vs. Plan", v: "Rules vs. HOW org implements rules" },
+  { c: "W11", k: "3 Auth Factors", v: "Knows < Has < Biometrics (strongest)" },
+
+  // W12 (5)
+  { c: "W12", k: "Weak Force (Slide 17)", v: "Fewer rivals (DMV, Hotel milk, Pharma)" },
+  { c: "W12", k: "Strong Force (Slide 17)", v: "More rivals (Coffee shop, Pencil maker)" },
+  { c: "W12", k: "Walmart (ECR)", v: "Broad Low-Cost Leadership" },
+  { c: "W12", k: "Payless vs. Tiffany", v: "Both Focused Niche (Low & High)" },
+  { c: "W12", k: "IP (W8 vs. W10)", v: "Internet Protocol vs. Intellectual Property" }
+];
+
+let activeTab = "cards";
+let activeChapter = "All";
+let scoreRight = 0, scoreTotal = 0, streak = 0;
+
+// Flashcards state
+let fcPool = [], fcIdx = 0, fcFlipped = false, swapSide = false;
+let knowSet = new Set(), stillLearningSet = new Set(), stillOnly = false;
+
+// Learn (Adaptive MCQ) state
+let learnQueue = [], learnMastered = new Set(), learnTotalInitial = 0, learnLocked = false;
+
+// Match state
+let matchTimerId = null, matchSeconds = 0, matchSelected = null, matchCleared = 0, matchTotalPairs = 6;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initChips() {
+  document.getElementById("chapterChips").innerHTML = CHAPTERS.map(ch =>
+    `<button class="chip ${ch === activeChapter ? 'active' : ''}" onclick="setChapter('${ch}')">${ch}</button>`
+  ).join("");
+}
+
+function setChapter(ch) {
+  activeChapter = ch;
+  stillOnly = false;
+  initChips();
+  resetCards(false);
+  restartLearn(false);
+  if (activeTab === "match") startMatch();
+}
+
+function switchTab(name, el) {
+  activeTab = name;
+  document.querySelectorAll(".mode-tile").forEach(b => b.classList.remove("active"));
+  if (el) el.classList.add("active");
+  ["cards", "learn", "match", "traps"].forEach(p => {
+    document.getElementById("panel-" + p).classList.toggle("hide", p !== name);
+  });
+  document.getElementById("chapterChips").classList.toggle("hide", name === "traps");
+  if (name === "match") startMatch();
+  else stopMatchTimer();
+}
+
+function updateTopStats() {
+  document.getElementById("scoreVal").textContent = `${scoreRight}/${scoreTotal}`;
+  document.getElementById("streakVal").textContent = streak;
+}
+
+// ===== FLASHCARDS =====
+function resetCards(doShuffle) {
+  let base = activeChapter === "All" ? CARDS : CARDS.filter(x => x.c === activeChapter);
+  if (stillOnly && stillLearningSet.size > 0) {
+    const sub = base.filter(x => stillLearningSet.has(x.q));
+    if (sub.length) base = sub;
+    else stillOnly = false;
+  }
+  fcPool = doShuffle ? shuffle(base) : [...base];
+  fcIdx = 0;
+  fcFlipped = false;
+  document.getElementById("fcDoneBanner").classList.add("hide");
+  renderCard();
+}
+
+function renderCard() {
+  if (!fcPool.length) return;
+  const item = fcPool[fcIdx];
+  const card3d = document.getElementById("card3d");
+  card3d.classList.toggle("flipped", fcFlipped);
+  document.getElementById("fcCounter").textContent = `Card ${fcIdx + 1} of ${fcPool.length}`;
+  document.getElementById("fcChapFront").textContent = item.c;
+  document.getElementById("fcChapBack").textContent = item.c;
+  document.getElementById("frontLabel").textContent = swapSide ? "DEFINITION" : "TERM";
+  document.getElementById("backLabel").textContent = swapSide ? "TERM" : "DEFINITION";
+  document.getElementById("fcFrontText").textContent = swapSide ? item.a : item.q;
+  document.getElementById("fcBackText").textContent = swapSide ? item.q : item.a;
+  document.getElementById("stillLearningPill").textContent = `Still learning: ${stillLearningSet.size}`;
+  document.getElementById("knowPill").textContent = `Know: ${knowSet.size}`;
+  document.getElementById("missedBtn").textContent = `Study Missed Only (${stillLearningSet.size})`;
+  document.getElementById("missedBtn").classList.toggle("on", stillOnly);
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById("card3d").classList.toggle("flipped", fcFlipped);
+}
+
+function markCard(knew) {
+  const item = fcPool[fcIdx];
+  if (knew) { knowSet.add(item.q); stillLearningSet.delete(item.q); }
+  else { stillLearningSet.add(item.q); knowSet.delete(item.q); }
+  fcFlipped = false;
+  const banner = document.getElementById("fcDoneBanner");
+  if (fcIdx >= fcPool.length - 1) {
+    const scopeMissed = (activeChapter === "All" ? CARDS : CARDS.filter(x => x.c === activeChapter)).filter(x => stillLearningSet.has(x.q)).length;
+    if (scopeMissed > 0) {
+      banner.innerHTML = `<strong>Pass complete!</strong> You still have <strong>${scopeMissed}</strong> card${scopeMissed === 1 ? '' : 's'} marked Still Learning. <button class="btn-primary" style="margin-left:8px;padding:6px 12px;" onclick="drillMissedNow()">Drill ${scopeMissed} Missed Now &rarr;</button>`;
+    } else {
+      banner.innerHTML = `<strong>All ${fcPool.length} cards mastered in ${activeChapter}!</strong> <button class="btn-primary" style="margin-left:8px;padding:6px 12px;" onclick="shuffleCards()">Shuffle Again</button>`;
+    }
+    banner.classList.remove("hide");
+    fcIdx = 0;
+  } else {
+    banner.classList.add("hide");
+    fcIdx++;
+  }
+  renderCard();
+}
+
+function drillMissedNow() {
+  stillOnly = true;
+  resetCards(true);
+}
+
+function prevCard() { fcFlipped = false; fcIdx = (fcIdx - 1 + fcPool.length) % fcPool.length; renderCard(); }
+function skipCard() { fcFlipped = false; fcIdx = (fcIdx + 1) % fcPool.length; renderCard(); }
+function shuffleCards() { resetCards(true); }
+function toggleSwap() {
+  swapSide = !swapSide;
+  document.getElementById("swapBtn").textContent = `Answer First: ${swapSide ? "ON" : "OFF"}`;
+  document.getElementById("swapBtn").classList.toggle("on", swapSide);
+  fcFlipped = false;
+  renderCard();
+}
+function toggleStillLearningOnly() {
+  if (!stillLearningSet.size) return;
+  stillOnly = !stillOnly;
+  resetCards(false);
+}
+function clearCardProgress() {
+  knowSet.clear();
+  stillLearningSet.clear();
+  stillOnly = false;
+  resetCards(false);
+}
+
+// ===== LEARN MODE (ADAPTIVE) =====
+function restartLearn(doShuffle) {
+  const base = activeChapter === "All" ? MCQS : MCQS.filter(m => m.c === activeChapter);
+  learnQueue = (doShuffle ? shuffle(base) : [...base]).map(q => ({ ...q, retry: false }));
+  learnMastered = new Set();
+  learnTotalInitial = learnQueue.length;
+  renderLearn();
+}
+
+function renderLearn() {
+  learnLocked = false;
+  const pct = learnTotalInitial ? Math.round((learnMastered.size / learnTotalInitial) * 100) : 0;
+  document.getElementById("learnFill").style.width = pct + "%";
+  document.getElementById("learnProgressLbl").textContent = `Mastered ${learnMastered.size} / ${learnTotalInitial}`;
+
+  if (!learnQueue.length) {
+    document.getElementById("mcqChapter").textContent = activeChapter;
+    document.getElementById("retryBadge").classList.add("hide");
+    document.getElementById("mcqQuestion").textContent = `Round Complete! You mastered all ${learnTotalInitial} questions in ${activeChapter}!`;
+    document.getElementById("mcqOptions").innerHTML = "";
+    document.getElementById("mcqExplain").classList.add("hide");
+    return;
+  }
+
+  const item = learnQueue[0];
+  document.getElementById("mcqChapter").textContent = item.c;
+  document.getElementById("retryBadge").classList.toggle("hide", !item.retry);
+  document.getElementById("mcqQuestion").textContent = item.q;
+  document.getElementById("mcqExplain").classList.add("hide");
+  document.getElementById("mcqExplain").classList.remove("bad");
+  document.getElementById("mcqOptions").innerHTML = item.o.map((opt, idx) =>
+    `<button class="ans-tile" onclick="pickLearnOption(${idx})"><span class="keycap">${idx + 1}</span><span>${opt}</span></button>`
+  ).join("");
+}
+
+function pickLearnOption(choice) {
+  if (learnLocked || !learnQueue.length) return;
+  learnLocked = true;
+  const item = learnQueue[0];
+  const btns = document.querySelectorAll("#mcqOptions .ans-tile");
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === item.a) b.classList.add("correct");
+    else if (idx === choice) b.classList.add("wrong");
+  });
+  scoreTotal++;
+  const bar = document.getElementById("mcqExplain");
+  const txt = document.getElementById("mcqExplainTxt");
+  if (choice === item.a) {
+    scoreRight++; streak++;
+    learnMastered.add(item.q);
+    txt.innerHTML = `<strong style="color:#4ade80;">Nice!</strong> ${item.e}`;
+  } else {
+    streak = 0;
+    bar.classList.add("bad");
+    txt.innerHTML = `<strong style="color:#ff9838;">We'll retry this one in a bit:</strong> ${item.e}`;
+    const insertAt = Math.min(3, learnQueue.length);
+    learnQueue.splice(insertAt, 0, { ...item, retry: true });
+  }
+  bar.classList.remove("hide");
+  updateTopStats();
+}
+
+function nextMCQ() {
+  if (!learnQueue.length) { restartLearn(true); return; }
+  learnQueue.shift();
+  renderLearn();
+}
+
+// ===== MATCH MINI-GAME =====
+function stopMatchTimer() { if (matchTimerId) { clearInterval(matchTimerId); matchTimerId = null; } }
+
+function startMatch() {
+  stopMatchTimer();
+  const pool = activeChapter === "All" ? MATCH_BANK : MATCH_BANK.filter(x => x.c === activeChapter);
+  const chosen = shuffle(pool).slice(0, Math.min(6, pool.length));
+  matchTotalPairs = chosen.length;
+  matchCleared = 0;
+  matchSelected = null;
+  matchSeconds = 0;
+  document.getElementById("matchWinBanner").classList.add("hide");
+  document.getElementById("matchSub").textContent = "Tap a term and its matching answer (+2.0s if wrong)";
+
+  const tiles = [];
+  chosen.forEach((p, idx) => {
+    tiles.push({ id: idx, txt: p.k, side: "k" });
+    tiles.push({ id: idx, txt: p.v, side: "v" });
+  });
+  const mixed = shuffle(tiles);
+  document.getElementById("matchGrid").innerHTML = mixed.map((t, i) =>
+    `<div class="m-tile" data-id="${t.id}" data-idx="${i}" onclick="tapMatch(this)">${t.txt}</div>`
+  ).join("");
+
+  document.getElementById("matchTimer").textContent = "0.0s";
+  matchTimerId = setInterval(() => {
+    matchSeconds += 0.1;
+    document.getElementById("matchTimer").textContent = matchSeconds.toFixed(1) + "s";
+  }, 100);
+}
+
+function tapMatch(el) {
+  if (el.classList.contains("good")) return;
+  if (matchSelected === el) { el.classList.remove("sel"); matchSelected = null; return; }
+  if (!matchSelected) { el.classList.add("sel"); matchSelected = el; return; }
+
+  const first = matchSelected;
+  matchSelected = null;
+  first.classList.remove("sel");
+  if (first.dataset.id === el.dataset.id) {
+    first.classList.add("good");
+    el.classList.add("good");
+    matchCleared++;
+    if (matchCleared === matchTotalPairs) {
+      stopMatchTimer();
+      const b = document.getElementById("matchWinBanner");
+      b.innerHTML = `<strong>Cleared ${matchTotalPairs} pairs in ${matchSeconds.toFixed(1)}s!</strong> Tap <em>New Board</em> to beat your time.`;
+      b.classList.remove("hide");
+    }
+  } else {
+    first.classList.add("bad");
+    el.classList.add("bad");
+    matchSeconds += 2.0;
+    document.getElementById("matchTimer").textContent = matchSeconds.toFixed(1) + "s";
+    setTimeout(() => { first.classList.remove("bad"); el.classList.remove("bad"); }, 260);
+  }
+}
+
+// Keyboard shortcuts (Desktop Quizlet feel)
+document.addEventListener("keydown", (e) => {
+  if (activeTab === "cards") {
+    if (e.code === "Space") { e.preventDefault(); flipCard(); }
+    else if (e.code === "ArrowLeft") { e.preventDefault(); markCard(false); }
+    else if (e.code === "ArrowRight") { e.preventDefault(); markCard(true); }
+  } else if (activeTab === "learn") {
+    if (["1","2","3","4"].includes(e.key) && !learnLocked) pickLearnOption(Number(e.key) - 1);
+    else if ((e.code === "Enter" || e.code === "Space") && learnLocked) { e.preventDefault(); nextMCQ(); }
+  }
+});
+
+initChips();
+resetCards(false);
+restartLearn(false);
+updateTopStats();
+</script>
+</body>
+</html>
