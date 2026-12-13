@@ -319,7 +319,7 @@
       <div class="q-logo">I</div>
       <div>
         <div class="set-title">ITM100 Final Exam Study Set</div>
-        <div class="set-sub" id="setSubText">90 Atomic Cards &bull; 36 Adaptive MCQs &bull; All 12 Weeks</div>
+        <div class="set-sub" id="setSubText">90 Atomic Cards &bull; 72 Adaptive MCQs &bull; 108 Match Pairs &bull; All 12 Weeks</div>
       </div>
     </div>
     <div class="pill-stats">
@@ -402,7 +402,7 @@
     <div class="learn-box">
       <div class="prog-row">
         <div class="prog-track"><div class="prog-fill" id="learnFill"></div></div>
-        <div class="prog-lbl" id="learnProgressLbl">Mastered 0 / 36</div>
+        <div class="prog-lbl" id="learnProgressLbl">Mastered 0 / 72</div>
       </div>
 
       <div class="learn-q-meta">
@@ -468,65 +468,101 @@
 const CHAPTERS = ["All", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
 
 const MCQS = [
-  // W1
+  // W1 (6)
   { c: "W1", q: "An airline runs a pricing model that computes and recommends the best ticket fare to maximize revenue. Which analytics category is this?", o: ["Descriptive Analytics", "Prescriptive Analytics", "Predictive Analytics", "Diagnostic Analytics"], a: 1, e: "Prescriptive Analytics recommends the BEST course of action (exact Slide 23 example: airline pricing model maximizing revenue)." },
   { c: "W1", q: "A satellite records raw hurricane radar imagery automatically without any human input. How is this data classified?", o: ["Machine-generated Structured Data", "Human-generated Unstructured Data", "Machine-generated Unstructured Data", "Operational Relational Metadata"], a: 2, e: "Satellite images, scientific readings & radar are MACHINE-generated UNSTRUCTURED data. Both machines and humans can create structured OR unstructured data." },
   { c: "W1", q: "Which executive decides WHAT information is captured, retained, analyzed, and shared across the company?", o: ["CIO (Chief Information Officer)", "CTO (Chief Technology Officer)", "CDO (Chief Data Officer)", "CSO (Chief Security Officer)"], a: 2, e: "CDO owns data capture, retention, analysis, and sharing. CIO oversees strategic alignment; CTO oversees speed, throughput, availability, and reliability." },
+  { c: "W1", q: "Which earlier revolution did the Fourth Industrial Revolution build upon, and what three worlds does it blend?", o: ["2nd IR; mechanical, agricultural & urban", "3rd IR (digital); digital, physical & biological", "1st IR (steam); coal, textile & electrical", "3rd IR; paper, telecom & banking only"], a: 1, e: "The Fourth Industrial Revolution builds on the 3rd IR (digital) and blends digital, physical, and biological worlds (AI, IoT, blockchain, robotics, 5G, biotech)." },
+  { c: "W1", q: "Which extra skills distinguish a Data Scientist from a Data Analyst, and what makes a Report 'Dynamic'?", o: ["Adds Python & R; Dynamic updates automatically during creation", "Uses only Excel; Dynamic never updates after creation", "Writes HTML only; Dynamic omits structured formats", "Replaces SQL; Dynamic deletes old accounting fields"], a: 0, e: "Data Analyst = math/stats + Excel + SQL + SME; Data Scientist adds Python & R. Dynamic reports update automatically during creation; Static reports do not." },
+  { c: "W1", q: "According to the Slide 12 Big Data benchmarks, roughly what % of data created is unstructured, and what does Veracity cost yearly?", o: ["50% unstructured; $500B/yr", "90% unstructured; $3.1T/yr poor data cost (1 in 3 distrust)", "20% unstructured; $100M/yr", "75% unstructured; $15.63T/yr"], a: 1, e: "Slide 12 benchmarks: Variety = 90% unstructured; Veracity = 1 in 3 business leaders distrust data & $3.1T/yr cost; Volume = 2.5 quintillion bytes/day." },
 
-  // W2
+  // W2 (6)
   { c: "W2", q: "A manager evaluates usability, customer satisfaction, conversion rates, and ROI from a new portal. Which MIS metric focus is this?", o: ["Efficiency MIS Metrics", "Effectiveness MIS Metrics", "OLTP Throughput Benchmarks", "Granularity Constraints"], a: 1, e: "Effectiveness measures MIS impact on business processes (usability, customer satisfaction, conversion rates, ROI). Efficiency measures MIS performance itself." },
   { c: "W2", q: "Senior executives need unstructured multiyear outlooks blending internal TPS totals with external stock and industry forecasts. Which system serves them?", o: ["TPS using OLTP (Fine granularity)", "Operational CRUD Ledger", "EIS using OLAP (Coarse granularity)", "Appendix F Case Simulator"], a: 2, e: "Strategic executives use EIS (Executive Information System) with OLAP, Knowledge & Coarse granularity. Note: Appendix F is explicitly NOT tested on exams." },
   { c: "W2", q: "Which 4 analytical capabilities belong inside a Managerial Decision Support System (DSS)?", o: ["Create, Read, Update, Delete", "What-if, Sensitivity, Goal seeking, Optimization", "Consolidation, Drill-down, Slice-and-dice, Pivot", "Estimation, Affinity, Cluster, Classification"], a: 1, e: "DSS models TPS info using What-if, Sensitivity, Goal seeking, and Optimization (CRUD = TPS; Drill-down/Pivot = Dashboards; Cluster/Affinity = Mining)." },
+  { c: "W2", q: "Which decision level has ZERO established procedures or rules, and which level sits at Operational control?", o: ["Structured = Strategic; Unstructured = Operational", "Unstructured = Strategic (no rules); Structured = Operational", "Semistructured = Operational; Unstructured = Managerial", "Structured = Managerial; Semistructured = Strategic"], a: 1, e: "Structured (Operational) has established processes; Semistructured (Managerial) has partial processes; Unstructured (Strategic) has no rules or procedures." },
+  { c: "W2", q: "Which statement accurately separates CSFs from KPIs?", o: ["CSFs are crucial steps to achieve goals; KPIs are quantifiable metrics evaluating CSF progress", "CSFs measure MIS speed; KPIs replace strategic planning", "CSFs are dollar numbers only; KPIs are unmeasurable ideals", "CSFs belong only to Operational staff; KPIs belong only to CEOs"], a: 0, e: "CSFs (Critical Success Factors) = crucial steps/elements to reach goals (high quality, lower costs); KPIs (Key Performance Indicators) = quantifiable numbers (turnover %)." },
+  { c: "W2", q: "During the 6-Step Decision Process, Step 2 insists on ____ rather than rumors, and Step 4 tests solutions for:", o: ["Assumptions; profitability only", "Facts; feasibility, suitability & acceptability", "Guesses; hardware speed only", "Opinions; employee popularity"], a: 1, e: "Step 2 Data Collection gathers facts, not rumors; Step 4 Solution Test evaluates feasibility, suitability, and acceptability." },
 
-  // W3
+  // W3 (6)
   { c: "W3", q: "Which business process is Customer-Facing rather than Business-Facing?", o: ["Creating annual budgets and internal staff training", "Processing an insurance claim or hotel reservation", "Running internal strategic planning sessions", "Approving internal supply purchasing"], a: 1, e: "Customer-Facing processes deliver directly to external buyers (orders, billing, bank loans, insurance claims, gov't grants, hotels, airlines)." },
   { c: "W3", q: "Progressive Insurance redesigned claims workflow across organizational boundaries, cutting cycles from 3-8 weeks to 30 min-3 hours. Which technique is this?", o: ["Operational Automation", "Managerial Streamlining", "Strategic Business Process Reengineering (BPR)", "MIS-Driven Software Retrofit"], a: 2, e: "BPR redesigns workflow within and between organizations ('airplane vs. road') at the Strategic level—and processes MUST drive MIS." },
   { c: "W3", q: "An AI learns to cool a data center via trial-and-error rewards WITHOUT any external training dataset. Which ML type is this?", o: ["Supervised Learning", "Unsupervised Learning", "Transfer Learning", "Reinforcement Learning"], a: 3, e: "Reinforcement Learning operates WITHOUT external training data (games, energy optimization). Supervised = labeled; Unsupervised = unlabeled." },
+  { c: "W3", q: "In BPMN diagrams (e.g., As-Is -> To-Be Burger Combo), match the 4 shapes to their roles:", o: ["Event = diamond, Gateway = circle, Activity = arrow, Flow = box", "Event = circle, Activity = rounded rectangle, Gateway = diamond, Flow = arrow", "Event = arrow, Activity = circle, Gateway = triangle, Flow = dashed line", "Only squares and lines exist in BPMN"], a: 1, e: "BPMN 4 graphical elements: Event (circle), Activity (rounded rectangle), Gateway (diamond decision fork), Flow (arrow)." },
+  { c: "W3", q: "An ML model gets 99% accuracy on its training examples by memorizing noise, then fails badly on real new customers. What happened?", o: ["Underfitting", "Overfitting", "Transfer Learning", "Genetic Optimization"], a: 1, e: "Overfitting memorizes training data and fails on new unseen data; Underfitting misses complexity and performs poorly even on training patterns." },
+  { c: "W3", q: "Which 4 biases make up Machine Learning Data/Training Bias, and which NLP task does Grammarly represent?", o: ["Affinity, Conformity, Confirmation, Name; Sentiment Analysis", "Sample, Prejudice, Measurement, Variance; Part-of-Speech Tagging", "Overfitting, Underfitting, Black Box, Genetic; Text Generation", "Labeling, Clustering, Pivoting, Variance; Vision Classification"], a: 1, e: "The 4 ML biases are Sample, Prejudice, Measurement, and Variance (Affinity/Conformity/Confirmation/Name are Human biases). Grammarly = Part-of-Speech Tagging." },
 
-  // W4
+  // W4 (6)
   { c: "W4", q: "Dell eliminated distributors and retailers to sell PCs directly online for $800 instead of IBM's $1,200 4-step chain. What is Slide 16 illustrating?", o: ["Showrooming", "Disintermediation", "Click Fraud", "Tacit Knowledge Transfer"], a: 1, e: "Disintermediation removes middlemen (IBM $1,200 [4 steps] -> Dell/Walmart $1,000 [3] -> Dell Direct $800 [2])." },
   { c: "W4", q: "Someone shares a false health rumor online sincerely believing it is true—with zero intent to deceive anyone. What term applies?", o: ["Disinformation", "Misinformation", "Typosquatting", "Hitbot Fraud"], a: 1, e: "Misinformation = false WITHOUT intent to deceive. Disinformation = false WITH intent to deceive." },
   { c: "W4", q: "Which B2C business forms match T.J. Maxx, Barnes & Noble, and Google in exact slide order?", o: ["Pure-Play, Brick-and-Mortar, Click-and-Mortar", "Brick-and-Mortar, Click-and-Mortar, Pure-Play", "Click-and-Mortar, Pure-Play, Brick-and-Mortar", "Brick-and-Mortar, Pure-Play, Click-and-Mortar"], a: 1, e: "T.J. Maxx = Brick-and-Mortar (physical), Barnes & Noble = Click-and-Mortar (both), Google = Pure-Play (online only)." },
+  { c: "W4", q: "Polaroid failed to adapt to digital photography (Digital Darwinism), while startups used cheap Intel 8088 chips to destroy high-end incumbents. Intel 8088 is an example of:", o: ["Sustaining Technology", "Disruptive Technology", "Semantic Web", "Net Neutrality"], a: 1, e: "Disruptive technology starts low-end and reshapes/destroys old markets (steamboats, transistor radios, Intel 8088). Sustaining improves existing products." },
+  { c: "W4", q: "A firm documents troubleshooting steps into manuals (____ Knowledge) instead of leaving expertise inside staff heads (____ Knowledge), and raises money online via:", o: ["Tacit; Explicit; Crowdsourcing", "Explicit; Tacit; Crowdfunding", "Explicit; Semantic; Showrooming", "Structured; Tacit; Clickstream"], a: 1, e: "Explicit knowledge is documented; Tacit knowledge resides in people's heads. Crowdsourcing taps crowd wisdom; Crowdfunding raises capital." },
+  { c: "W4", q: "On Slide 47's Web Iceberg, how do Deep Web and Dark Web differ, and who created the Semantic Web?", o: ["Deep Web = unindexed DBs/portals; Dark Web = masked IPs/special browser; Tim Berners-Lee", "Deep Web = masked dark IPs; Dark Web = public Google results; Alan Turing", "Both are 100% indexed by standard search engines; Jeff Bezos", "Deep Web = Web 1.0 storefronts; Dark Web = Ecommerce subset"], a: 0, e: "Regular Web = surface indexed -> Deep Web = unindexed DBs/portals -> Dark Web = masked IPs & special browser. Tim Berners-Lee = Semantic Web (Web 3.0)." },
 
-  // W5
+  // W5 (6)
   { c: "W5", q: "During a hurricane, a bank switches to a backup facility holding an exact real-time replica of active transaction data. Which term describes this?", o: ["Failback", "Cold Site Recovery", "Failover", "Fault Tolerance"], a: 2, e: "Failover uses a redundant storage server with an exact real-time replica. Fault tolerance = zero-downtime auto takeover; Failback = primary resumes." },
   { c: "W5", q: "An application must run smoothly across different hardware devices AND operating system platforms without rewrites. Which Agile MIS trait is this?", o: ["Scalability", "Maintainability", "Portability", "Serviceability"], a: 2, e: "Portability = runs across different devices OR software platforms. Scalability = Performance + Capacity planning; Maintainability = Agile sprints." },
   { c: "W5", q: "Under Appendix A Hardware, which monitor is self-emitting (needs no backlight) and which device prints engineering schematics?", o: ["LCD monitor & Ink-jet printer", "OLED monitor & Plotter", "CRT monitor & Laser printer", "LED monitor & OMR scanner"], a: 1, e: "OLED displays emit light directly with no backlight, and a Plotter prints engineering/architectural schematics." },
+  { c: "W5", q: "How does a Warm DRP Site differ from a Cold DRP Site, and where is the Optimal DRP point on the cost curve?", o: ["Warm is empty space; Cold is ready immediately; Highest spend point", "Warm has IT hardware needing setup; Cold is empty space with zero IT HW; Curve intersection", "Both hold pre-configured replicas ready for instant failback", "Warm is physical only; Cold is public SaaS"], a: 1, e: "Hot = move-in ready immediately; Warm = has IT hardware needing configuration; Cold = separate space with zero IT HW. Intersection = Optimal DRP." },
+  { c: "W5", q: "Which 4 components together make up Business Continuity Planning (BCP)?", o: ["DRP + BIA (Business Impact Analysis) + Emergency Notification + Tech Recovery Strategies", "RAM + ROM + Cache + Control Unit", "CPU + ALU + OMR + OCR", "Cloud + Grid + Virtualization + SaaS"], a: 0, e: "BCP restores critical operations within preset time via 4 parts: DRP, BIA (Business Impact Analysis), Emergency Notification, and Tech Recovery." },
+  { c: "W5", q: "Under Appendix A Primary Storage & Units, how does RAM differ from ROM, and what does 1 TB equal on slides?", o: ["RAM = non-volatile; ROM = volatile; 1 TB = 100 bits", "RAM = volatile memory; ROM = non-volatile firmware; 1 TB = 50,000 trees", "RAM = CPU ALU; ROM = external scanner; 1 TB = 8 bytes", "Both are permanent magnetic tapes"], a: 1, e: "RAM is volatile high-speed memory; ROM is non-volatile firmware. Units multiply by 1,024: KB -> MB -> GB -> TB (50,000 trees) -> PB (200 PB = 1995 tape) -> EB." },
 
-  // W6
+  // W6 (6)
   { c: "W6", q: "Multiple Colorado state government agencies share an off-premise cloud designed for their shared public mission. Which deployment model is this?", o: ["Public Cloud", "Private Cloud", "Community Cloud", "Grid Cluster"], a: 2, e: "Week 6 exact slide example: Colorado state gov'ts and shared hospital groups = Community Cloud (multi-org shared mission off-premises)." },
   { c: "W6", q: "Which cloud service layer targets End Users vs. Application Developers vs. Infrastructure/Network Architects?", o: ["SaaS -> Infra | PaaS -> Users | IaaS -> Devs", "SaaS -> End Users | PaaS -> App Devs | IaaS -> Infra/Net Architects", "IaaS -> End Users | SaaS -> App Devs | PaaS -> Architects", "PaaS -> End Users | IaaS -> App Devs | SaaS -> Architects"], a: 1, e: "Top to bottom on the Cloud Pyramid: SaaS = End Users, PaaS = Application Developers, IaaS = Infrastructure & Network Architects." },
   { c: "W6", q: "Leaving one desktop + monitor on continuously draws at least what wattage, and IT energy uses up to what % of automotive CO2?", o: [">=25W/hr & 2% of auto CO2", ">=100W/hr & as much as 10% of auto CO2", ">=500W/hr & 40% of auto CO2", ">=50W/hr & 25% of auto CO2"], a: 1, e: "Week 6 numbers: Desktop+monitor left on continuously uses >=100W/hr, and IT energy compares to as much as 10% of automotive CO2." },
+  { c: "W6", q: "How does Grid Computing differ from Virtualization in Week 6?", o: ["Grid runs multiple VMs on 1 PC; Virtualization spreads work worldwide", "Grid links often geographically dispersed PCs on 1 problem; Virtualization runs multi-VMs on 1 PC", "Grid is strictly Private bank hardware; Virtualization is e-waste", "Both terms refer exclusively to blockchain mining"], a: 1, e: "Grid = often geographically dispersed PCs collaborating on 1 problem; Virtualization = running multiple VMs on 1 machine (cuts Data Center space/CO2)." },
+  { c: "W6", q: "Every ____ months chip performance/$ doubles (Moore's Law), and what is the 5-step Green Lifecycle order?", o: ["6 months; Buy -> Trash -> Burn", "18 months; Make -> Use -> Reuse -> Repair -> Recycle", "36 months; Plan -> Source -> Make -> Deliver", "12 months; Store -> Process -> Encrypt"], a: 1, e: "Moore's Law = chip performance per dollar doubles every 18 months. Green lifecycle: Make -> Use -> Reuse -> Repair -> Recycle." },
+  { c: "W6", q: "A bank hosts sensitive accounts solely inside its own on-premise data center (____ Cloud), while a startup rents shared servers on Amazon EC2 (____ Cloud):", o: ["Public; Hybrid", "Private; Public", "Community; Private", "Hybrid; Community"], a: 1, e: "Private = single organization on-premises (bank/gov't); Public = multi-tenant off-premises (Amazon EC2, Microsoft Azure)." },
 
-  // W7
+  // W7 (6)
   { c: "W7", q: "A retailer stores vast raw JSON logs, call audio, and sensor streams in their original untouched format until needed. What is this called?", o: ["Data Mart", "Data Warehouse", "Data Lake", "Operational RDBMS"], a: 2, e: "Data Lake holds vast RAW original-format data until needed. Warehouse stores cleansed/structured analytical DBs; Mart is a department subset." },
   { c: "W7", q: "An online store analyzes YOUR website purchases and click actions to suggest complementary products. Which engine is this?", o: ["Collaborative Filtering", "Recommendation Engine", "Cluster Analysis", "Blockchain Proof-of-Stake"], a: 1, e: "Recommendation Engine analyzes a single customer's website purchases & actions for complementary items. Collaborative Filtering compares to OTHER users." },
   { c: "W7", q: "Which key can be EITHER a single field OR a group of fields uniquely identifying a row, and how many Physical views exist?", o: ["Foreign Key | Many Physical views", "Primary Key | Exactly ONE Physical view", "Primary Key | Many Physical views", "Validation Key | Zero Physical views"], a: 1, e: "Primary Key = field (or group of fields) uniquely identifying a record. Every DB has ONE Physical view on disk & MANY Logical views." },
+  { c: "W7", q: "What do ETL's three letters stand for, and what critical role does Data Cleansing play during ETL?", o: ["Extract, Transform, Load; scrubs dirty data & standardizes rules into Data Cubes", "Encrypt, Transmit, Lock; creates Blockchain hashes", "Export, Test, Launch; replaces SQL metadata", "Estimate, Track, Link; defines Business-Critical constraints"], a: 0, e: "ETL (Extraction, Transformation, Loading) pulls multi-source operational data, cleanses dirty data, standardizes rules, and loads Warehouses/Data Cubes." },
+  { c: "W7", q: "Which 5 traits define Data Quality, and which Data Mining technique puts records into MUTUALLY EXCLUSIVE groups?", o: ["Fast, Cheap, Big, Raw, Open; Affinity Grouping", "Accurate, Complete, Consistent, Timely, Unique; Cluster Analysis", "Quantitative, Categorical, Dates, Boolean, Media; Classification", "Private, Public, Hybrid, Community, Local; Estimation"], a: 1, e: "5 Quality Traits (AC-CTU): Accurate, Complete, Consistent, Timely, Unique. Cluster Analysis creates mutually exclusive clusters." },
+  { c: "W7", q: "In Blockchain, Block 1's Genesis Hash is ____, and which consensus relies on mining to prevent double-spending?", o: ["FFFF; Proof-of-Stake", "0000; Proof-of-Work", "1234; Data Mart", "9999; Relational Integrity"], a: 1, e: "Each block links Data + Hash + Previous Hash (Genesis Hash = 0000). Proof-of-Work uses mining to prevent double-spending and grant rewards." },
 
-  // W8
+  // W8 (6)
   { c: "W8", q: "Under which MDM policy does the company pay for the phone, keep PARTIAL control, and still allow personal use?", o: ["BYOD (Bring Your Own Device)", "CYOD (Choose Your Own Device)", "COPE (Company-Issued, Personally Enabled)", "MAM (Mobile Application Sandbox)"], a: 2, e: "COPE = corporate-owned, costs $, Partial control, personal use OK. CYOD = Complete control (no personal). BYOD = saves $, Zero control." },
   { c: "W8", q: "Which EMM pillar protects encrypted data AT REST, IN MOTION, and IN USE, and what does GIS power?", o: ["MAM & GIS powers AVL", "MDM & RFID powers TCP/IP", "MIM & GIS powers LBS (Location-Based Services)", "WEP & WPA security rules"], a: 2, e: "EMM = MDM (Device) + MAM (Apps) + MIM (encrypted information at rest, in motion, in use). GPS -> AVL; GIS -> LBS." },
   { c: "W8", q: "Arrange the TCP/IP 4-Layer Protocol Stack from TOP (Layer 4) to BOTTOM (Layer 1):", o: ["Transport (TCP) -> Applications (HTTP) -> Link (FDDI) -> Internet (IP)", "Applications (HTTP/SMTP) -> Transport (TCP) -> Internet (IP) -> Link (Ethernet/FDDI)", "Internet (IP) -> Link (Ethernet) -> Transport (TCP) -> Applications (FTP)", "Link (Ethernet) -> Internet (IP) -> Transport (TCP) -> Applications (HTTP)"], a: 1, e: "4. Applications (FTP, SMTP, Telnet, HTTP, SNTP) -> 3. Transport (TCP) -> 2. Internet (IP) -> 1. Network Interface / Link (Ethernet, Token Ring, FDDI)." },
+  { c: "W8", q: "Which slide examples match LAN vs. MAN, and what manages requests in a Client/Server network?", o: ["City Library = LAN; University Campus = MAN; Network Operating System (NOS)", "City Library = WAN; University Campus = LAN; Web browser only", "University Campus = WAN; Internet = P2P; Bluetooth dongle", "Home laptop = MAN; City Library = P2P; Bus topology"], a: 0, e: "LAN example = City Library; MAN example = University Campus; Client/Server uses a Network Operating System (NOS) with packet-switching & routers." },
+  { c: "W8", q: "How do WEP and WPA differ on the slides, and what are the peak speeds of 5G vs. Wi-Fi 6?", o: ["WEP = security protocol, WPA = cable; 5G = 100 Mbps, Wi-Fi 6 = 1 Gbps", "WEP = encryption algorithm, WPA = security protocol; 5G = 1.5 Gbps/90m, Wi-Fi 6 = 9.6 Gbps", "Both are wireless LAN routers orbiting at 22,000 miles", "WEP = 9.6 Gbps; WPA = 10Base-T twisted pair"], a: 1, e: "Slide distinction: WEP = encryption algorithm vs. WPA = security protocol. Peak speeds: 5G = 1.5 Gbps/90m; Wi-Fi 6 = 9.6 Gbps (satellites orbit 22,000 mi)." },
+  { c: "W8", q: "Which concept blends employees' personal devices AND applications into work, and how does AR differ from VR?", o: ["Digital Divide; AR is 3D only vs VR is real overlay", "IT Consumerization; AR overlays digital info on physical world vs VR is full interactive 3D sim", "Net Neutrality; AR is RFID vs VR is GPS", "Mobile Inclusion; Both mean turning off phones at work"], a: 1, e: "IT Consumerization blends personal devices AND apps into business. Augmented Reality (AR) overlays the physical world; Virtual Reality (VR) is a full 3D sim." },
 
-  // W9
+  // W9 (6)
   { c: "W9", q: "A shoe brand buys its own rubber plantations and leather tanneries to cut costs & secure supply. Which integration is this?", o: ["Forward Integration", "Backward Integration", "Analytical CRM Integration", "Cloud EAI Migration"], a: 1, e: "Backward integration moves closer to SUPPLIERS/primary production to cut costs & secure supply. Forward moves closer to customers." },
   { c: "W9", q: "On Slide 63 ('Primary Users' of Enterprise Apps), which exact user group maps to SCM (Supply Chain Management)?", o: ["Accounting, Finance, Logistics, Production", "Sales, Marketing, Customer Service", "Customers, Resellers, Partners, Suppliers, Distributors", "CIO, CDO, CTO, HR Directors"], a: 2, e: "Exact Slide 63 Table: SCM = Customers, Resellers, Partners, Suppliers, Distributors! CRM = Sales/Mktg/Service. ERP = Acctg/Fin/Logistics/Production." },
   { c: "W9", q: "According to Slide 17's SCM Technology Map, which technologies map to Procurement vs. Logistics?", o: ["Drones -> Procurement | 3D Printing -> Customer Service", "3D Printing -> Procurement | RFID & Drones -> Logistics", "CRM Chatbots -> Procurement | CAD -> Accounting", "ERP Payroll -> Logistics | Blockchain -> HR Training"], a: 1, e: "Slide 17 SCM Map: 3D Printing -> Procurement | RFID & Drones -> Logistics | Robotics & Blockchain -> Materials Mgmt & Logistics." },
+  { c: "W9", q: "Under CRM's 4 Players, 'Account' tracks customers, prospects, partners AND ____, while RFM stands for:", o: ["Employees; Return, Forecast, Margin", "Competitors; Recency, Frequency, Monetary value", "Suppliers; Risk, Flow, Management", "Governments; Revenue, Finance, Marketing"], a: 1, e: "CRM's 4 players: Lead, Contact, Account (customers, prospects, partners & COMPETITORS), Sales Opportunity. RFM = Recency, Frequency, Monetary value." },
+  { c: "W9", q: "How does Operational CRM differ from Analytical CRM, and what are Cross-selling vs. Up-selling?", o: ["Operational = back-office mining; Analytical = call centers", "Operational = front-office (sales/mktg/service); Analytical = back-office Data Warehouse/Mining", "Cross-selling upgrades sizes; Up-selling adds unrelated brands", "Both mean turning off EAI Common Repositories"], a: 1, e: "Operational CRM supports front-office work (Marketing Cross/Up-selling, Sales Force Automation, Service); Analytical CRM handles back-office mining." },
+  { c: "W9", q: "Which 3 modules belong to Core ERP vs. the 4 modules of Extended ERP?", o: ["Core = BI, CRM, SCM, Ebusiness; Extended = HR & Logistics", "Core = Accounting/Finance, Production/Materials Mgmt, HR; Extended = BI, CRM, SCM, Ebusiness", "Core = 3D Printing & RFID; Extended = Payroll only", "Core = Forward Integration; Extended = Legacy Systems"], a: 1, e: "Core ERP (internal 3) = Accounting/Finance, Production/Materials Mgmt, HR. Extended ERP (external 4) = BI, CRM, SCM, Ebusiness." },
 
-  // W10
+  // W10 (6)
   { c: "W10", q: "Regulators demand WHY an AI loan model rejected an applicant, AND documentation of HOW its training data was built. These are:", o: ["AI Transparency & AI Hallucination", "AI Explainability & AI Transparency", "Nonrepudiation & Typosquatting", "Data Scraping & Data Harvesting"], a: 1, e: "Explainability = WHY AI decided; Transparency = HOW it was built/trained; Hallucination = fabricating fake text/images/sources." },
   { c: "W10", q: "Which E-Policy ensures Nonrepudiation (so users cannot deny actions) and defends against Typosquatting & Name Stealing?", o: ["Information Privacy Policy (GDPR/FIPs)", "Ethical Computer Use Policy", "Acceptable Use Policy (AUP)", "Workplace Monitoring Policy"], a: 2, e: "Acceptable Use Policy (AUP) establishes Nonrepudiation, AI rules, Typosquatting, Website name stealing & tracks Internet censorship." },
   { c: "W10", q: "Which intellectual property example matches: Spotify, TikTok choreography, iPhone, and Netflix?", o: ["IP, Copyright, Patent, DRM", "DRM, Patent, Copyright, IP", "Patent, Copyright, DRM, Trade Secret", "Copyright, DRM, Trademark, Counterfeit"], a: 0, e: "Slide examples: Spotify = Intellectual Property (IP), TikTok choreography = Copyright, iPhone = Patent, Netflix = Digital Rights Management (DRM)." },
+  { c: "W10", q: "How does Information Ethics differ from Privacy & Confidentiality?", o: ["Info Ethics applies only when hackers breach servers", "Info Ethics covers moral issues WITH OR WITHOUT computers; Privacy is right to be left alone & consent", "Confidentiality means sharing everything publicly", "Privacy applies only to counterfeit software"], a: 1, e: "Information Ethics governs moral info/tech use WITH OR WITHOUT computers; Confidentiality = authorized-only access; Privacy = right to be left alone & consent." },
+  { c: "W10", q: "A student copies prices off a site into Excel (Data ____), while a rival business runs bots scraping dozens of sites nonstop (Data ____):", o: ["Harvesting; Scraping", "Scraping; Harvesting", "Ediscovery; Nonrepudiation", "Hallucination; Opt-out"], a: 1, e: "Data Scraping extracts site data onto a PC/spreadsheet; Data Harvesting automates multi-source business capture. (5 Info Concepts: Secrecy, Governance, Mgmt, Compliance, Property)." },
+  { c: "W10", q: "Under E-Policy 2 (Information Privacy), what regulates EU citizens' Right to be Forgotten? And what distinguishes Pirated vs. Counterfeit SW?", o: ["FIPs only; Pirated always includes physical packaging", "GDPR (EU); Pirated = illegally copied/cracked vs. Counterfeit = fake license/box carrying malware", "AUP; Counterfeit is always free open-source", "Clickstream logs; Both are legal in Quadrant I"], a: 1, e: "GDPR (EU) enforces privacy & Right to be Forgotten alongside FIPs. Pirated = cracked/copied SW; Counterfeit = fake keys/packaging carrying malware." },
 
-  // W11
+  // W11 (6)
   { c: "W11", q: "Typing your real bank's exact URL gets silently rerouted to a fake lookalike website with no phishing email. Which attack is this?", o: ["Phishing", "Pharming", "Dumpster Diving", "Privilege Escalation"], a: 1, e: "Pharming reroutes requests for LEGITIMATE websites to false websites! Phishing arrives via fake email (Expedition = spam + spoofing)." },
   { c: "W11", q: "Order the 3 Authentication Factors from LEAST effective to MOST effective under IT Security Area 1:", o: ["Has (Smart Card) -> Knows (Password) -> Biometrics", "Biometrics -> Tokens -> Passwords", "What user Knows (password) -> What user Has (Tokens/Cards) -> What IS PART of user (Biometrics)", "Content Filtering -> Firewall -> Intrusion Detection"], a: 2, e: "Knows (password — weakest, >50% help-desk resets) -> Has (Tokens/Cards) -> Is part of user (Biometrics — strongest)." },
   { c: "W11", q: "What is the #1 Information Security issue, and how do Security Policies differ from an Information Security Plan?", o: ["Old hardware; Policies = how implemented vs Plan = rules", "PEOPLE; Policies = written org rules vs Plan = HOW the org implements rules", "Hackers; Policies = firewalls vs Plan = biometrics", "Encryption; Policies = backups vs Plan = phishing filters"], a: 1, e: "#1 security issue is PEOPLE (not tech). Policies = the security rules; Plan = HOW the organization implements those rules." },
+  { c: "W11", q: "How does a computer Virus differ from a Worm, and which malware specifically encrypts/locks data to demand money?", o: ["Virus spreads standalone; Worm needs a host file; Adware", "Virus attaches to a host file; Worm spreads standalone without a host; Ransomware", "Virus asks for money; Worm is a firewall; Spyware", "Both require users to mail USB drives"], a: 1, e: "A Virus attaches to a host file (Backdoor, DoS/DDoS, Polymorphic, Trojan-horse); a Worm spreads standalone. Ransomware asks for money." },
+  { c: "W11", q: "According to the 2025 Sophos ransomware report & help-desk benchmarks, what caused 32% & 23% of ransomware attacks?", o: ["32% hardware age & 23% firewalls", "32% exploited vulnerabilities & 23% compromised credentials (>50% help-desk resets are passwords)", "32% Dumpster diving & 23% Smart cards", "32% biometrics failures & 23% PKE keys"], a: 1, e: "Week 11 stats: 2025 Sophos = 32% vulnerabilities & 23% credentials; >50% of help-desk calls are passwords; CVEs = 30,735; CISO risk = 90%." },
+  { c: "W11", q: "Which of the 3 Primary IT Security Areas targets Data (with Filtering, PKE & Firewalls), and which monitors 24/7 traffic to stop Attacks?", o: ["1. Auth & Authz targets Data; 2. Prevention targets Attacks", "2. Prevention & Resistance targets Data; 3. Detection & Response (Intrusion detection SW) targets Attacks", "3. Detection targets People; 1. Auth targets Firewalls", "All three target only external hardware cables"], a: 1, e: "Area 1 (Auth/Authz) -> People; Area 2 (Prevention/Resistance: filtering PII, PKE, firewalls) -> Data; Area 3 (Detection/Response: intrusion detection SW) -> Attacks." },
 
-  // W12
+  // W12 (6)
   { c: "W12", q: "On Slide 17's Porter's Five Forces Table, which pairing accurately shows a WEAK force vs. a STRONG force?", o: ["Buyer Power: Single consumer buying milk (Weak) vs. Hotel chain (Strong)", "Substitutes: Cancer drugs (Weak) vs. McDonald's coffee (Strong)", "New Entrants: Dog walking (Weak) vs. Pro hockey team (Strong)", "Rivalry: Coffee shop (Weak) vs. Dept. of Motor Vehicles (Strong)"], a: 1, e: "Weak = fewer rivals (Hotel buying milk, Airline engine maker, Cancer drugs, Pro hockey team, DMV). Strong = more rivals (Single milk buyer, Pencil maker, McDonald's coffee, Dog walking, Coffee shop)." },
   { c: "W12", q: "Under Porter's 3 Generic Strategies, how do Walmart (ECR), Apple, Payless Shoes, and Tiffany & Co. classify?", o: ["Walmart = Focused Niche; Apple = Low-Cost; Tiffany = Broad Low-Cost", "Walmart = Broad Low-Cost; Apple = Broad Differentiation; Payless & Tiffany = Focused Niche (Low & High)", "Payless = Broad Low-Cost; Walmart = Differentiation; Hilton OnQ = Substitutes", "All four compete strictly under Broad Differentiation"], a: 1, e: "Generic Strategies: Low-Cost (Walmart ECR) | Differentiation (Google, Apple, Neiman Marcus) | Focus Niche (Hilton OnQ, Payless [low], Tiffany [high])." },
-  { c: "W12", q: "Why are strategic Information Systems considered temporary competitive advantages, and which SWOT factors are External?", o: ["Hardware breaks fast; Weaknesses & Threats", "Rivals quickly copy/retaliate so IS becomes survival baseline; Opportunities & Threats", "Customers dislike new software; Strengths & Opportunities", "Laws ban all patents; Strengths & Weaknesses"], a: 1, e: "Competitors quickly copy strategic IS, turning them into baseline survival tools. SWOT: Internal = Strengths/Weaknesses; External = Opportunities/Threats." }
+  { c: "W12", q: "Why are strategic Information Systems considered temporary competitive advantages, and which SWOT factors are External?", o: ["Hardware breaks fast; Weaknesses & Threats", "Rivals quickly copy/retaliate so IS becomes survival baseline; Opportunities & Threats", "Customers dislike new software; Strengths & Opportunities", "Laws ban all patents; Strengths & Weaknesses"], a: 1, e: "Competitors quickly copy strategic IS, turning them into baseline survival tools. SWOT: Internal = Strengths/Weaknesses; External = Opportunities/Threats." },
+  { c: "W12", q: "Inside Porter's Five Forces, what makes buyers reluctant to switch to a rival (+ pairs with Loyalty Programs)?", o: ["Entry Barrier", "Switching Cost", "Weak Supplier Power", "First-Mover Extinction"], a: 1, e: "Switching cost (backed by loyalty programs) makes buyers reluctant to switch to another product/service. Entry barrier blocks new rivals from entering." },
+  { c: "W12", q: "What is First-Mover Advantage, and how many Stakeholder groups surround an organization?", o: ["Permanent monopoly forever; 2 stakeholders", "Short-term market-share impact from being first; 6 stakeholders (Partners, Shareholders, Community, Employees, Customers, Gov't)", "Only lowering prices below cost; 3 stakeholders", "Avoiding IT adoption; 4 stakeholders"], a: 1, e: "First-mover advantage gives significant initial market-share impact before rivals copy. 6 Stakeholders: Partners/Suppliers, Shareholders, Community, Employees, Customers, Gov't." },
+  { c: "W12", q: "Watch out for the Double-Meaning Acronym Trap: What does 'IP' stand for in Week 8 vs. Week 10?", o: ["Information Privacy (W8) vs. Internet Protocol (W10)", "Internet Protocol (W8) vs. Intellectual Property (W10)", "Internal Process (W8) vs. Identity Policy (W10)", "Point of Sale in both weeks"], a: 1, e: "Always check context! IP = Internet Protocol (W8: TCP/IP) vs. Intellectual Property (W10: algorithms/brands). POS = Point of Sale (W1, W5)." }
 ];
 
 // Atomic Plain-English Quizlet Cards across ALL 12 Weeks
@@ -646,91 +682,139 @@ const CARDS = [
   { c: "W12", q: "Double-Meaning Acronym Trap (IP & POS)", a: "IP (W8) = Internet Protocol (TCP/IP, IP address)\nIP (W10) = Intellectual Property (Spotify, patents)\nPOS = Point of Sale (W1, W5); Part-of-Speech (W3) & Proof-of-Work/Stake (W7) spelled out" }
 ];
 
-// Concise crisp pairs across ALL 12 Weeks (5 pairs/week = 60 pairs so every week filter plays!)
+// Concise crisp pairs across ALL 12 Weeks (9 pairs/week = 108 pairs so every week & All shuffle fresh 6-pair boards!)
 const MATCH_BANK = [
-  // W1 (5)
+  // W1 (9)
   { c: "W1", k: "IoT vs. M2M", v: "1 connected device vs. 2+ talking devices" },
   { c: "W1", k: "Data Scientist Extra", v: "Adds Python & R on top of Excel/SQL" },
   { c: "W1", k: "Prescriptive Analytics", v: "Best action (airline pricing model)" },
   { c: "W1", k: "Veracity Benchmark", v: "1 in 3 distrust | $3.1T/yr cost" },
   { c: "W1", k: "CDO Role", v: "Decides what info is captured/shared" },
+  { c: "W1", k: "Dynamic vs. Static Report", v: "Updates live vs. Built once" },
+  { c: "W1", k: "Silo vs. Democratization", v: "Isolated dept vs. Accessible to all" },
+  { c: "W1", k: "Variety (Big Data)", v: "90% of created data is unstructured" },
+  { c: "W1", k: "Systems Thinking Loop", v: "Input -> Process -> Output <-> Feedback" },
 
-  // W2 (5)
+  // W2 (9)
   { c: "W2", k: "Efficiency Metrics", v: "MIS itself (speed, uptime, throughput)" },
   { c: "W2", k: "Effectiveness Metrics", v: "Business impact (cust. sat., ROI)" },
   { c: "W2", k: "CSFs vs. KPIs", v: "Crucial steps vs. Quantifiable numbers" },
   { c: "W2", k: "TPS (OLTP)", v: "Operational daily CRUD on source docs" },
   { c: "W2", k: "DSS (OLAP)", v: "What-if, Sensitivity, Goal seek, Opt" },
+  { c: "W2", k: "EIS (Strategic)", v: "TPS + External Industry/Stock outlook" },
+  { c: "W2", k: "Unstructured Decision", v: "Strategic: zero rules/procedures exist" },
+  { c: "W2", k: "Ideal MIS Quadrant", v: "Upper-Right Corner (High Eff + Effec)" },
+  { c: "W2", k: "Appendix F Scope", v: "Explicitly NOT included in exams" },
 
-  // W3 (5)
+  // W3 (9)
   { c: "W3", k: "Customer-Facing", v: "External buyer services (loans, hotels)" },
   { c: "W3", k: "Golden Rule (W3)", v: "Processes MUST drive MIS" },
   { c: "W3", k: "Progressive Ins.", v: "Strategic BPR (3-8 wks -> 30m-3h)" },
   { c: "W3", k: "Reinforcement ML", v: "Learns WITHOUT external training data" },
   { c: "W3", k: "Overfitting", v: "Memorizes train data, fails new data" },
+  { c: "W3", k: "BPMN Gateway Shape", v: "Diamond representing a decision fork" },
+  { c: "W3", k: "As-Is vs. To-Be", v: "Current state vs. Improved Burger Combo" },
+  { c: "W3", k: "4 ML Biases (SPMV)", v: "Sample, Prejudice, Measurement, Variance" },
+  { c: "W3", k: "Grammarly NLP Task", v: "Part-of-Speech Tagging" },
 
-  // W4 (5)
+  // W4 (9)
   { c: "W4", k: "Disruptive Tech", v: "Low-end destroyer (Intel 8088)" },
   { c: "W4", k: "Dell Direct ($800)", v: "Disintermediation (cuts middlemen)" },
   { c: "W4", k: "Barnes & Noble", v: "Click-and-Mortar (physical + web)" },
   { c: "W4", k: "Explicit vs. Tacit", v: "Documented files vs. Inside heads" },
   { c: "W4", k: "Misinfo vs. Disinfo", v: "False no intent vs. False with intent" },
+  { c: "W4", k: "T.J. Maxx vs. Google", v: "Brick-and-Mortar vs. Pure-Play B2C" },
+  { c: "W4", k: "Metcalfe's Law", v: "Network value grows as n^2" },
+  { c: "W4", k: "Deep Web vs. Dark Web", v: "Unindexed portals vs. Masked IPs" },
+  { c: "W4", k: "Crowdsourcing vs. Funding", v: "Crowd wisdom vs. Internet capital" },
 
-  // W5 (5)
+  // W5 (9)
   { c: "W5", k: "Fault Tolerance", v: "Instant auto takeover with zero loss" },
   { c: "W5", k: "Failover", v: "Backup holding exact real-time replica" },
   { c: "W5", k: "Cold DRP Site", v: "Empty space, zero computer hardware" },
   { c: "W5", k: "RAM vs. ROM", v: "Volatile memory vs. Non-volatile firmware" },
   { c: "W5", k: "OLED Monitor", v: "Self-emitting pixels, no backlight" },
+  { c: "W5", k: "Warm DRP Site", v: "Has IT hardware, needs setup/config" },
+  { c: "W5", k: "Portability (Agile)", v: "Runs across devices or OS platforms" },
+  { c: "W5", k: "OMR vs. OCR", v: "MC bubble exams vs. Text-to-digital" },
+  { c: "W5", k: "4 Parts of BCP", v: "DRP + BIA + Notify + Tech Recovery" },
 
-  // W6 (5)
+  // W6 (9)
   { c: "W6", k: "Moore's Law", v: "Perf/$ doubles every 18 months" },
   { c: "W6", k: "Continuous Desktop", v: ">=100W/hr carbon benchmark" },
   { c: "W6", k: "Virtualization", v: "Multi-VMs on 1 PC (less CO2)" },
   { c: "W6", k: "Colorado State Gov'ts", v: "Community Cloud example" },
   { c: "W6", k: "SaaS / PaaS / IaaS", v: "End Users / App Devs / Infra Arch." },
+  { c: "W6", k: "Grid Computing", v: "Often dispersed PCs on 1 problem" },
+  { c: "W6", k: "IT Energy vs. Cars", v: "Up to 10% of automotive CO2" },
+  { c: "W6", k: "Green Lifecycle", v: "Make -> Use -> Reuse -> Repair -> Recycle" },
+  { c: "W6", k: "Amazon EC2 / Azure", v: "Public Cloud multi-tenant off-prem" },
 
-  // W7 (5)
+  // W7 (9)
   { c: "W7", k: "Primary vs. Foreign Key", v: "Unique ID/group vs. Link between tables" },
   { c: "W7", k: "Data Lake", v: "Vast storage in raw original format" },
   { c: "W7", k: "ETL", v: "Extract, Transform (cleanse), Load" },
   { c: "W7", k: "Recommendation Engine", v: "Your website purchases -> complements" },
   { c: "W7", k: "Genesis Block", v: "Hash = 0000 starting immutable chain" },
+  { c: "W7", k: "Physical vs. Logical View", v: "1 on disk vs. Many user perspectives" },
+  { c: "W7", k: "5 Quality Traits", v: "Accurate, Complete, Consistent, Timely, Unique" },
+  { c: "W7", k: "Cluster Analysis", v: "Mutually exclusive mining groups" },
+  { c: "W7", k: "Collaborative Filtering", v: "Matches similarity to OTHER users" },
 
-  // W8 (5)
+  // W8 (9)
   { c: "W8", k: "TCP/IP Top -> Bottom", v: "Apps -> Transport -> Internet -> Link" },
   { c: "W8", k: "WEP vs. WPA", v: "Encryption algorithm vs. Security protocol" },
   { c: "W8", k: "GPS vs. GIS", v: "AVL tracking vs. LBS location services" },
   { c: "W8", k: "BYOD vs. CYOD", v: "Zero control ($) vs. Complete control" },
   { c: "W8", k: "COPE (Slide 52)", v: "Corporate phone, partial control, personal OK" },
+  { c: "W8", k: "LAN vs. MAN Examples", v: "City Library vs. University Campus" },
+  { c: "W8", k: "5G vs. Wi-Fi 6 Speeds", v: "1.5 Gbps/90m vs. 9.6 Gbps" },
+  { c: "W8", k: "MIM (EMM Pillar)", v: "Encrypted data at rest, motion, in use" },
+  { c: "W8", k: "IT Consumerization", v: "Blends personal devices AND apps at work" },
 
-  // W9 (5)
+  // W9 (9)
   { c: "W9", k: "Backward Integration", v: "Closer to suppliers to cut costs" },
   { c: "W9", k: "Slide 17 3D Printing", v: "Maps to Procurement in SCM" },
   { c: "W9", k: "Operational vs. Analytical", v: "Front-office sales vs. Back-office mining" },
   { c: "W9", k: "Core vs. Extended ERP", v: "Acctg/Prod/HR vs. BI/CRM/SCM/eBiz" },
   { c: "W9", k: "Slide 63 SCM Users", v: "Customers, Resellers, Partners, Suppliers" },
+  { c: "W9", k: "5 SCM Activities", v: "Plan -> Source -> Make -> Deliver -> Return" },
+  { c: "W9", k: "CRM RFM Metrics", v: "Recency, Frequency, Monetary value" },
+  { c: "W9", k: "Forward Integration", v: "Closer to customers (margins/control)" },
+  { c: "W9", k: "Slide 63 ERP Users", v: "Accounting, Finance, Logistics, Production" },
 
-  // W10 (5)
+  // W10 (9)
   { c: "W10", k: "AI Explainability", v: "Shows WHY model made its decision" },
   { c: "W10", k: "AI Transparency", v: "Shows HOW model was built/trained" },
   { c: "W10", k: "Scraping vs. Harvesting", v: "Site-to-PC vs. Multi-source automated" },
   { c: "W10", k: "Netflix / TikTok", v: "DRM / Copyright examples" },
   { c: "W10", k: "AUP (Policy 3)", v: "Nonrepudiation & Typosquatting" },
+  { c: "W10", k: "Spotify / iPhone", v: "Intellectual Property / Patent examples" },
+  { c: "W10", k: "AI Hallucination", v: "Fabricates fake text, images & sources" },
+  { c: "W10", k: "Pirated vs. Counterfeit", v: "Cracked SW vs. Fake box w/ malware" },
+  { c: "W10", k: "GDPR (Info Privacy)", v: "EU data law & Right to be Forgotten" },
 
-  // W11 (5)
+  // W11 (9)
   { c: "W11", k: "#1 Security Issue", v: "PEOPLE (not technology)" },
   { c: "W11", k: "Virus vs. Worm", v: "Attaches to host vs. Spreads standalone" },
   { c: "W11", k: "Phishing vs. Pharming", v: "Email bait vs. Reroutes legit websites" },
   { c: "W11", k: "Policies vs. Plan", v: "Rules vs. HOW org implements rules" },
   { c: "W11", k: "3 Auth Factors", v: "Knows < Has < Biometrics (strongest)" },
+  { c: "W11", k: "Sophos Ransomware '25", v: "32% vulnerabilities | 23% credentials" },
+  { c: "W11", k: "Area 2 Data Controls", v: "Filtering (PII), PKE & Firewalls" },
+  { c: "W11", k: "Area 3 Attack Controls", v: "Intrusion detection SW (24/7)" },
+  { c: "W11", k: "Help-Desk Passwords", v: ">50% of IT help-desk calls" },
 
-  // W12 (5)
+  // W12 (9)
   { c: "W12", k: "Weak Force (Slide 17)", v: "Fewer rivals (DMV, Hotel milk, Pharma)" },
   { c: "W12", k: "Strong Force (Slide 17)", v: "More rivals (Coffee shop, Pencil maker)" },
   { c: "W12", k: "Walmart (ECR)", v: "Broad Low-Cost Leadership" },
   { c: "W12", k: "Payless vs. Tiffany", v: "Both Focused Niche (Low & High)" },
-  { c: "W12", k: "IP (W8 vs. W10)", v: "Internet Protocol vs. Intellectual Property" }
+  { c: "W12", k: "IP (W8 vs. W10)", v: "Internet Protocol vs. Intellectual Property" },
+  { c: "W12", k: "SWOT Internal vs. Ext.", v: "Strengths/Weaknesses vs. Opp/Threats" },
+  { c: "W12", k: "Switching Cost", v: "Makes buyers reluctant to switch rivals" },
+  { c: "W12", k: "Hilton O n Q Strategy", v: "Focused Market Niche" },
+  { c: "W12", k: "IS Advantage Reality", v: "Temporary: rivals copy -> survival tool" }
 ];
 
 let activeTab = "cards";
@@ -767,7 +851,7 @@ function setChapter(ch) {
   stillOnly = false;
   initChips();
   resetCards(false);
-  restartLearn(false);
+  restartLearn(true);
   if (activeTab === "match") startMatch();
 }
 
@@ -878,7 +962,11 @@ function clearCardProgress() {
 // ===== LEARN MODE (ADAPTIVE) =====
 function restartLearn(doShuffle) {
   const base = activeChapter === "All" ? MCQS : MCQS.filter(m => m.c === activeChapter);
-  learnQueue = (doShuffle ? shuffle(base) : [...base]).map(q => ({ ...q, retry: false }));
+  learnQueue = (doShuffle ? shuffle(base) : [...base]).map(q => {
+    const tagged = q.o.map((txt, idx) => ({ txt, ok: idx === q.a }));
+    const mixed = shuffle(tagged);
+    return { ...q, o: mixed.map(x => x.txt), a: mixed.findIndex(x => x.ok), retry: false };
+  });
   learnMastered = new Set();
   learnTotalInitial = learnQueue.length;
   renderLearn();
@@ -1016,7 +1104,7 @@ document.addEventListener("keydown", (e) => {
 
 initChips();
 resetCards(false);
-restartLearn(false);
+restartLearn(true);
 updateTopStats();
 </script>
 </body>
