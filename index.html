@@ -72,12 +72,13 @@
   /* Quizlet Mode Pills (Flashcards | Learn | Match | Exam Traps) */
   .mode-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 10px;
     margin-bottom: 14px;
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .mode-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mode-grid .mode-tile:last-child { grid-column: 1 / -1; }
   }
   .mode-tile {
     background: var(--surface);
@@ -309,6 +310,57 @@
   }
   .trap-card strong { color: var(--amber); }
   .sec-h { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 800; margin: 14px 0 8px; }
+
+  /* ================= HIGH-YIELD FILTER & MOCK CASE SIM ================= */
+  .chip-hot {
+    border-color: rgba(255,205,31,0.55);
+    color: var(--amber);
+  }
+  .chip-hot:hover {
+    border-color: var(--amber);
+    color: #fff3b0;
+  }
+  .chip-hot.active {
+    background: var(--amber);
+    color: #161404;
+    border-color: var(--amber);
+  }
+  .case-top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .case-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .case-pill {
+    background: var(--surface); color: var(--muted);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 7px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: 0.12s;
+  }
+  .case-pill:hover { color: var(--text); border-color: #7b89ff; }
+  .case-pill.active { background: var(--indigo-soft); color: #fff; border-color: var(--indigo); }
+  .case-passage-box {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+  }
+  .case-passage-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .case-title { font-size: 0.98rem; font-weight: 900; color: var(--amber); }
+  .case-toggle-lbl {
+    font-size: 0.74rem; font-weight: 700; color: var(--muted);
+    background: var(--surface-deep); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .case-body {
+    font-size: 0.88rem; line-height: 1.58; color: #e2e8f0;
+  }
+  .case-body p + p { margin-top: 8px; }
+  .case-score-badge {
+    background: var(--surface-deep); border: 1px solid var(--border);
+    color: var(--amber); font-weight: 800; font-size: 0.78rem;
+    padding: 5px 11px; border-radius: 999px;
+  }
 </style>
 </head>
 <body>
@@ -341,6 +393,9 @@
     </button>
     <button class="mode-tile" onclick="switchTab('match', this)">
       <span class="mode-icon">&#x23F1;</span><span>Match</span>
+    </button>
+    <button class="mode-tile" onclick="switchTab('case', this)">
+      <span class="mode-icon">&#x1F4C4;</span><span>Case (20pt)</span>
     </button>
     <button class="mode-tile" onclick="switchTab('traps', this)">
       <span class="mode-icon">&#x1F525;</span><span>Exam Traps</span>
@@ -439,7 +494,49 @@
     <div class="trap-card hide" id="matchWinBanner" style="margin-top:12px;border-color:var(--green);text-align:center;"></div>
   </section>
 
-  <!-- ========== MODE 4: EXAM TRAPS & ACRONYM DECODER ========== -->
+  <!-- ========== MODE 4: EXAM CASE STUDY SIMULATOR (10 x 2pt = 20pt) ========== -->
+  <section id="panel-case" class="hide">
+    <div class="case-top-bar">
+      <div class="case-switch" id="caseSelector"></div>
+      <div class="case-score-badge" id="caseScoreBadge">Score: 0 / 20 pts</div>
+    </div>
+
+    <div class="case-passage-box">
+      <div class="case-passage-head" onclick="toggleCasePassage()">
+        <div>
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);font-weight:800;">Case Study Simulator (10 MCQs &times; 2 pts = 20 pts)</div>
+          <div class="case-title" id="caseTitle">Loading case...</div>
+        </div>
+        <span class="case-toggle-lbl" id="caseToggleLbl">Hide Passage</span>
+      </div>
+      <div class="case-body" id="caseBody"></div>
+    </div>
+
+    <div class="learn-box">
+      <div class="prog-row">
+        <div class="prog-track"><div class="prog-fill" id="caseFill"></div></div>
+        <div class="prog-lbl" id="caseProgressLbl">Question 1 / 10 (2 pts each)</div>
+      </div>
+
+      <div class="learn-q-meta">
+        <span id="caseTopicTag">Case Q1 &bull; 2 pts</span>
+        <span style="color:var(--muted);font-size:0.74rem;" id="caseWeekTag">Exam Application</span>
+      </div>
+      <div class="learn-q" id="caseQuestion">Loading...</div>
+      <div class="ans-grid" id="caseOptions"></div>
+
+      <div class="feedback-bar hide" id="caseExplain">
+        <div class="feedback-txt" id="caseExplainTxt"></div>
+        <button class="btn-primary" id="caseNextBtn" onclick="nextCaseQ()">Next Case Question &rarr;</button>
+      </div>
+    </div>
+    <div class="fc-toolbar" style="margin-top:10px;border-top:none;">
+      <button class="tool-btn" onclick="restartCase()">Restart This Case</button>
+      <button class="tool-btn" onclick="toggleCasePassage()">Toggle Case Passage</button>
+    </div>
+  </section>
+
+  <!-- ========== MODE 5: EXAM TRAPS & ACRONYM DECODER ========== -->
   <section id="panel-traps" class="hide">
     <div class="sec-h">Top 12 High-Frequency Exam Traps (Weeks 1&ndash;12)</div>
     <div class="trap-card"><strong>1. Structured vs. Unstructured &amp; 4 Analytics (W1):</strong> BOTH structured and unstructured data can be machine-generated OR human-generated (satellite radar = machine unstructured). <strong>Prescriptive</strong> recommends the best action (airline pricing); Predictive only forecasts.</div>
@@ -465,7 +562,8 @@
 </div>
 
 <script>
-const CHAPTERS = ["All", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+const CHAPTERS = ["All", "W7-12 (67%)", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+const HIGH_WEIGHT_WEEKS = new Set(["W7", "W8", "W9", "W10", "W11", "W12"]);
 
 const MCQS = [
   // W1 (6)
@@ -844,6 +942,15 @@ let learnQueue = [], learnMastered = new Set(), learnTotalInitial = 0, learnLock
 // Match state
 let matchTimerId = null, matchSeconds = 0, matchSelected = null, matchCleared = 0, matchTotalPairs = 6;
 
+// Case Study Simulator state
+let activeCaseIdx = 0, caseQuestions = [], caseQIdx = 0, casePoints = 0, caseLocked = false, casePassageOpen = true;
+
+function matchesChapter(item) {
+  if (activeChapter === "All") return true;
+  if (activeChapter === "W7-12 (67%)") return HIGH_WEIGHT_WEEKS.has(item.c);
+  return item.c === activeChapter;
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -854,9 +961,11 @@ function shuffle(arr) {
 }
 
 function initChips() {
-  document.getElementById("chapterChips").innerHTML = CHAPTERS.map(ch =>
-    `<button class="chip ${ch === activeChapter ? 'active' : ''}" onclick="setChapter('${ch}')">${ch}</button>`
-  ).join("");
+  document.getElementById("chapterChips").innerHTML = CHAPTERS.map(ch => {
+    const extra = ch === "W7-12 (67%)" ? " chip-hot" : "";
+    const act = ch === activeChapter ? " active" : "";
+    return `<button class="chip${extra}${act}" onclick="setChapter('${ch}')">${ch}</button>`;
+  }).join("");
 }
 
 function setChapter(ch) {
@@ -872,10 +981,10 @@ function switchTab(name, el) {
   activeTab = name;
   document.querySelectorAll(".mode-tile").forEach(b => b.classList.remove("active"));
   if (el) el.classList.add("active");
-  ["cards", "learn", "match", "traps"].forEach(p => {
+  ["cards", "learn", "match", "case", "traps"].forEach(p => {
     document.getElementById("panel-" + p).classList.toggle("hide", p !== name);
   });
-  document.getElementById("chapterChips").classList.toggle("hide", name === "traps");
+  document.getElementById("chapterChips").classList.toggle("hide", name === "traps" || name === "case");
   if (name === "match") startMatch();
   else stopMatchTimer();
 }
@@ -887,7 +996,7 @@ function updateTopStats() {
 
 // ===== FLASHCARDS =====
 function resetCards(doShuffle) {
-  let base = activeChapter === "All" ? CARDS : CARDS.filter(x => x.c === activeChapter);
+  let base = CARDS.filter(matchesChapter);
   if (stillOnly && stillLearningSet.size > 0) {
     const sub = base.filter(x => stillLearningSet.has(x.q));
     if (sub.length) base = sub;
@@ -930,7 +1039,7 @@ function markCard(knew) {
   fcFlipped = false;
   const banner = document.getElementById("fcDoneBanner");
   if (fcIdx >= fcPool.length - 1) {
-    const scopeMissed = (activeChapter === "All" ? CARDS : CARDS.filter(x => x.c === activeChapter)).filter(x => stillLearningSet.has(x.q)).length;
+    const scopeMissed = CARDS.filter(matchesChapter).filter(x => stillLearningSet.has(x.q)).length;
     if (scopeMissed > 0) {
       banner.innerHTML = `<strong>Pass complete!</strong> You still have <strong>${scopeMissed}</strong> card${scopeMissed === 1 ? '' : 's'} marked Still Learning. <button class="btn-primary" style="margin-left:8px;padding:6px 12px;" onclick="drillMissedNow()">Drill ${scopeMissed} Missed Now &rarr;</button>`;
     } else {
@@ -973,13 +1082,23 @@ function clearCardProgress() {
 }
 
 // ===== LEARN MODE (ADAPTIVE) =====
-function restartLearn(doShuffle) {
-  const base = activeChapter === "All" ? MCQS : MCQS.filter(m => m.c === activeChapter);
-  learnQueue = (doShuffle ? shuffle(base) : [...base]).map(q => {
-    const tagged = q.o.map((txt, idx) => ({ txt, ok: idx === q.a }));
-    const mixed = shuffle(tagged);
-    return { ...q, o: mixed.map(x => x.txt), a: mixed.findIndex(x => x.ok), retry: false };
+function prepareShuffledMcq(q) {
+  const tagged = q.o.map((txt, idx) => ({ txt, ok: idx === q.a }));
+  const mixed = shuffle(tagged);
+  return { ...q, o: mixed.map(x => x.txt), a: mixed.findIndex(x => x.ok), retry: false };
+}
+
+function markTileFeedback(containerSelector, choice, correctIdx) {
+  document.querySelectorAll(containerSelector).forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === correctIdx) b.classList.add("correct");
+    else if (idx === choice) b.classList.add("wrong");
   });
+}
+
+function restartLearn(doShuffle) {
+  const base = MCQS.filter(matchesChapter);
+  learnQueue = (doShuffle ? shuffle(base) : [...base]).map(prepareShuffledMcq);
   learnMastered = new Set();
   learnTotalInitial = learnQueue.length;
   renderLearn();
@@ -1015,12 +1134,7 @@ function pickLearnOption(choice) {
   if (learnLocked || !learnQueue.length) return;
   learnLocked = true;
   const item = learnQueue[0];
-  const btns = document.querySelectorAll("#mcqOptions .ans-tile");
-  btns.forEach((b, idx) => {
-    b.disabled = true;
-    if (idx === item.a) b.classList.add("correct");
-    else if (idx === choice) b.classList.add("wrong");
-  });
+  markTileFeedback("#mcqOptions .ans-tile", choice, item.a);
   scoreTotal++;
   const bar = document.getElementById("mcqExplain");
   const txt = document.getElementById("mcqExplainTxt");
@@ -1050,7 +1164,7 @@ function stopMatchTimer() { if (matchTimerId) { clearInterval(matchTimerId); mat
 
 function startMatch() {
   stopMatchTimer();
-  const pool = activeChapter === "All" ? MATCH_BANK : MATCH_BANK.filter(x => x.c === activeChapter);
+  const pool = MATCH_BANK.filter(matchesChapter);
   const chosen = shuffle(pool).slice(0, Math.min(6, pool.length));
   matchTotalPairs = chosen.length;
   matchCleared = 0;
@@ -1103,6 +1217,142 @@ function tapMatch(el) {
   }
 }
 
+// ===== EXAM CASE STUDY SIMULATOR (10 x 2pt = 20pt) =====
+const CASES = [
+  {
+    id: "northpeak",
+    shortTitle: "Case 1: NorthPeak Outdoors",
+    title: "Case 1: NorthPeak Outdoors Co. (Omnichannel Retail, Databases & Security)",
+    paragraphs: [
+      "NorthPeak Outdoors Co. operates 28 brick-and-mortar retail stores alongside northpeak.ca. Previously, individual store spreadsheets failed to sync cleanly, so online shoppers repeatedly purchased sleeping bags that had already sold out in-store even though cash registers logged checkouts rapidly. To resolve this, management plans an Extended ERP rollout uniting Finance and HR with SCM, CRM, and BI tools.",
+      "Across its single large warehouse, NorthPeak uses RFID (EPC) tags on pallets over a local Wi-Fi 6 (~9.6 Gbps) wireless network, while delivery trucks carry GPS units. Store managers receive company-purchased laptops where personal apps and personal use are strictly prohibited. In its database, the Orders table stores Customer_ID referencing Customers, alongside a Clickstream_Log repository holding unformatted raw JSON web clicks. Recently, marketing considered buying an automated web-scraped email list without consent (not explicitly banned under a third-party vendor clause), and warehouse staff received spoofed emails impersonating IT support requesting password re-entry. Meanwhile, supplier EDI scale gives NorthPeak ultra-low prices against small boutiques, though customers easily compare gear prices online."
+    ],
+    questions: [
+      { w: "W2 / W3", q: "Even though store checkouts ran fast, why did NorthPeak fail online customers under its old spreadsheets?", o: ["Poor MIS efficiency in register hardware speed", "Low data timeliness/consistency across disconnected processes (business processes must drive MIS)", "Failure to deploy an Executive Information System at the checkout counter", "Using Optical Mark Recognition instead of a Plotter at the warehouse"], a: 1, e: "Checkout speed (TPS efficiency) isn't enough when silos create stale inventory data. W3 Golden Rule: Business processes must drive MIS, backed by W7 Timely & Consistent data." },
+      { w: "W7 Databases", q: "Inside NorthPeak's relational database, what is Customer_ID inside the Orders table?", o: ["Primary Key of the Orders table", "Foreign Key linking each order back to the Customers table", "Physical View storing binary disk layout", "Data Dictionary controlling password length"], a: 1, e: "A Foreign Key (FK) is the primary key of one table (Customers) appearing in another table (Orders) to create a relationship." },
+      { w: "W7 Big Data", q: "Why should unformatted raw JSON web clicks go into Clickstream_Log as a Data Lake rather than forcing everything directly into the Operational DB?", o: ["A Data Lake stores structured and unstructured big data in its raw, original format for future analysis", "A Data Lake automatically enforces 30-day relational return rules", "A Data Warehouse can only hold human-generated spreadsheets", "A Data Mart holds more enterprise-wide raw data than a Data Lake"], a: 0, e: "W7 Slide distinction: a Data Lake stores massive volumes of structured & unstructured data in its raw original format (whereas Warehouses store cleansed/integrated analytical subsets)." },
+      { w: "W8 Networks & GPS", q: "Which pair correctly identifies the warehouse's Wi-Fi 6 setup and the GPS truck tracking system?", o: ["WAN inside the warehouse; LBS via GPS", "LAN inside the single warehouse; AVL (Automatic Vehicle Location) powered by GPS", "MAN inside the warehouse; RFID powered by GIS", "WEP security protocol inside the warehouse; WPA encryption algorithm on trucks"], a: 1, e: "A single building uses a LAN (City Library example). Also watch the Slide 45 trap: GPS powers AVL (truck fleet tracking), whereas GIS powers LBS." },
+      { w: "W8 Mobile Policy", q: "Giving store managers company-purchased laptops with NO personal apps or personal usage allowed describes which policy?", o: ["BYOD", "COPE", "CYOD", "MAM only"], a: 2, e: "Slide 52: CYOD = company pays, COMPLETE organizational control, personal usage NOT permitted. (COPE allows personal use; BYOD has employee pay + zero control)." },
+      { w: "W9 Enterprise Systems", q: "Which SCM activity do RFID (EPC) tags automate, and which NorthPeak module belongs to Extended ERP rather than Core ERP?", o: ["Procurement; Finance", "Logistics; CRM / SCM / BI", "Return management; Human Resources", "Production scheduling; Accounting"], a: 1, e: "Slide 17 map: RFID (EPC) & Drones -> Logistics (3D Printing -> Procurement). Finance, HR & Production are Core ERP; BI, CRM, SCM & eBusiness are Extended ERP." },
+      { w: "W9 Primary Users", q: "According to Slide 63, which groups are the primary business users of CRM vs. SCM?", o: ["CRM: Accounting & Finance; SCM: HR & IT support", "CRM: Sales, Marketing, Customer Service; SCM: Customers, Resellers, Partners, Suppliers, Distributors", "CRM: Suppliers & Logistics; SCM: Finance & Payroll", "CRM and SCM both serve only internal Executive Officers"], a: 1, e: "Slide 63 memorization check: CRM = Sales, Marketing, Customer Service. SCM = Customers, Resellers, Partners, Suppliers, Distributors. ERP = Accounting, Finance, Logistics, Production." },
+      { w: "W10 Ethics Matrix", q: "Marketing buying an automated web-scraped email list without consent when no vendor ban blocks it represents which quadrant and term?", o: ["QII (Ethical & Legal); Data Cleansing", "QIII (Legal, NOT Ethical); Data Scraping", "QI (Ethical, NOT Legal); Typosquatting", "QIV (Neither Legal nor Ethical); Pharming"], a: 1, e: "QIII = Legal, NOT Ethical (allowed by loophole, violates fairness). Automatically extracting info from web pages is Data Scraping (secret/unethical collection = Data Harvesting)." },
+      { w: "W11 Security", q: "Which attack used spoofed IT support emails, and which security area governs warehouse staff passwords (People)?", o: ["Pharming; Intrusion Detection Software (IDS)", "Phishing; Authentication & Authorization (where 'What you know' is weakest)", "Worm; Content Filtering for PII", "Polymorphic virus; Business Impact Analysis"], a: 1, e: "Phishing (Expedition = spam + spoofing) uses fake email bait; Pharming reroutes legitimate websites. Authentication & Authorization protects People ('What you know' < 'What you have' < Biometrics)." },
+      { w: "W12 Strategy", q: "NorthPeak's EDI cost scale gives it ultra-low pricing while online shoppers easily compare competitor prices. Which strategy & buyer force match this?", o: ["Focused Market Niche; Weak Buyer Power", "Broad Low-Cost Leadership; Strong Buyer Power (customers can easily compare prices/switch)", "Broad Differentiation; Weak Rivalry", "Permanent IS Monopoly; Zero Threat of Substitutes"], a: 1, e: "Broad Low-Cost Leadership (like Walmart ECR) competes on ultra-low prices across a wide market, while easy online comparison creates Strong Buyer Power." }
+    ]
+  },
+  {
+    id: "maplepay",
+    shortTitle: "Case 2: MaplePay Clinics",
+    title: "Case 2: MaplePay Health Clinics (BPR, Cloud, Resilience, Ethics & AI)",
+    paragraphs: [
+      "MaplePay Clinics operates 14 walk-in clinics sharing records across one metropolitan corridor. Previously, patient intake across siloed paper forms took 45 minutes. MaplePay redesigned its workflow end-to-end with digital kiosks, slashing intake to 4 minutes (though rival clinics copied this within 12 months). Its cloud provider manages servers, OS, and networking while MaplePay's application developers build and deploy custom patient portals directly. Executives also review internal daily pharmacy sales trends paired with external public flu outbreak feeds.",
+      "For resilience, a real-time secondary server mirrors MaplePay's primary database continuously, and management leases an empty backup warehouse containing zero IT hardware for multi-week disasters. Inside scheduling, MaplePay uses machine learning that learns optimal booking times by trial and feedback without external training datasets, alongside a blockchain prescription ledger where Block 5 points to Block 4's hash. Staff use company-purchased laptops where controlled personal apps are permitted. Recently, a nurse lost an unencrypted USB drive containing patient SINs (PII), and a European visitor asked MaplePay to erase all her stored personal data under GDPR."
+    ],
+    questions: [
+      { w: "W3 Processes", q: "Redesigning patient intake end-to-end to slash wait time from 45 minutes to 4 minutes is an example of:", o: ["Business Process Automation (RPA)", "Business Process Reengineering (BPR)", "Basic Data Entry Cleansing", "Hardware Failback"], a: 1, e: "Radical, end-to-end process redesign for dramatic gains (like Progressive Insurance shrinking claims 3-8 wks -> 30m-3h) is Business Process Reengineering (BPR)." },
+      { w: "W3 / W10 AI", q: "Which ML method learns optimal scheduling WITHOUT external training datasets, and what property answers doctors asking WHY an AI flagged a patient?", o: ["Supervised Learning; AI Transparency", "Reinforcement Learning; AI Explainability", "Unsupervised Learning; AI Hallucination", "Transfer Learning; Overfitting"], a: 1, e: "Reinforcement Learning operates WITHOUT external training data. AI Explainability explains WHY a decision was reached (vs Transparency = HOW it was built/trained)." },
+      { w: "W5 Resilience", q: "Which resilience step is the real-time exact replica server, and which DRP facility is the empty warehouse with zero IT hardware?", o: ["Failback; Warm Site", "Failover; Cold Site", "Fault Tolerance; Hot Site", "Hot Site; Failover"], a: 1, e: "Failover switches to an exact real-time replica backup (Failback returns to repaired primary). A Cold Site is a separate facility with NO computer hardware (Warm has hardware needing config)." },
+      { w: "W6 Cloud", q: "MaplePay's application developers build and deploy custom patient apps without managing servers/OS, and regional Ontario clinics consider sharing one healthcare cloud. Which pair matches?", o: ["SaaS; Public Cloud", "PaaS; Community Cloud", "IaaS; Private Cloud", "PaaS; Hybrid Cloud only"], a: 1, e: "PaaS targets Application Developers (SaaS -> End Users, IaaS -> Infra & Network Architects). Shared cloud infrastructure across similar orgs (hospitals, Colorado state gov'ts) = Community Cloud." },
+      { w: "W7 Blockchain", q: "If an insider secretly alters prescription dosages inside Block 4 of MaplePay's blockchain ledger, how is tampering detected?", o: ["The Genesis Block (Prev Hash 0000) deletes Block 4 automatically", "Block 4's hash changes, breaking the match with Block 5's stored Previous Hash pointer", "CRUD permissions lock out the OLAP Data Mart", "Proof of Work converts the block into a Non-Fungible Token"], a: 1, e: "Each block stores [Data + Hash + Previous Hash]. Editing Block 4 changes its hash, so Block 5's stored Previous Hash no longer matches — invalidating the chain forward." },
+      { w: "W8 Networks & Mobility", q: "Connecting clinics across one metropolitan corridor uses which network scope, and giving staff company-paid laptops with controlled personal apps allowed uses which policy?", o: ["LAN; CYOD", "MAN; COPE", "WAN; BYOD", "P2P; WEP"], a: 1, e: "Metropolitan city/corridor network = MAN (vs single building LAN, global WAN). Company pays + partial control + personal usage allowed = COPE (Corporate-Owned, Personally Enabled)." },
+      { w: "W10 Ethics & GDPR", q: "Which GDPR rule covers the European visitor's demand to erase all her data, and which Ethics Matrix quadrant holds actions that are BOTH Legal and Ethical?", o: ["Typosquatting; QIV", "Right to be Forgotten; QII", "Nonrepudiation; QIII", "Fair Information Practices; QI"], a: 1, e: "GDPR gives EU citizens the Right to be Forgotten (Erased). Quadrant II (QII) = Ethical AND Legal (QIII = Legal only; QI = Ethical only)." },
+      { w: "W11 Security", q: "The nurse losing an unencrypted USB drive holding PII proves which #1 IT security weakness, and which defense area directly protects DATA?", o: ["Weak software algorithms; Intrusion Detection Software", "People; Prevention & Resistance (Encryption/PKE, Content Filtering PII, Firewalls)", "Hardware latency; Authentication & Authorization", "Malicious worms; Business Continuity Notification"], a: 1, e: "#1 IT security issue = PEOPLE. Slide security areas: Prevention & Resistance protects DATA (Encryption/PKE, Content Filtering PII, Firewalls); Authentication protects People; IDS handles Attacks." },
+      { w: "W2 Decision Systems", q: "Daily pharmacy sales CRUD updates run on a ____, whereas executives combining internal summaries with external public flu data use a(n) ____.", o: ["DSS (OLAP); TPS (OLTP)", "TPS (OLTP); EIS (Executive Information System)", "EIS; Recommender System", "Data Lake; Core ERP Payroll"], a: 1, e: "Daily CRUD operational transactions = TPS (OLTP). Combining internal TPS summaries + External sources for coarse strategic Unstructured executive insight = EIS." },
+      { w: "W12 Strategy", q: "Within 12 months, competing clinics copied MaplePay's 4-minute digital intake kiosk. What W12 strategic principle explains this?", o: ["Information-system competitive advantage is temporary; rivals copy it until it becomes a baseline survival tool", "Porter's Five Forces do not apply when an organization adopts Cloud PaaS", "First-mover advantage permanently locks out all Threat of Substitute Services", "Efficiency automatically guarantees long-term Differentiation without updating processes"], a: 0, e: "W12 Core Truth: IS/first-mover competitive advantage is ALWAYS temporary — competitors replicate innovations until they become expected survival tools (cost of doing business)." }
+    ]
+  }
+];
+
+function initCaseSelector() {
+  document.getElementById("caseSelector").innerHTML = CASES.map((cs, idx) =>
+    `<button class="case-pill ${idx === activeCaseIdx ? 'active' : ''}" onclick="loadCase(${idx})">${cs.shortTitle} (20 pts)</button>`
+  ).join("");
+}
+
+function loadCase(idx) {
+  activeCaseIdx = idx;
+  const cs = CASES[idx];
+  initCaseSelector();
+  document.getElementById("caseTitle").textContent = cs.title;
+  document.getElementById("caseBody").innerHTML = cs.paragraphs.map(p => `<p>${p}</p>`).join("");
+  casePassageOpen = true;
+  document.getElementById("caseBody").classList.remove("hide");
+  document.getElementById("caseToggleLbl").textContent = "Hide Passage";
+  caseQuestions = cs.questions.map(prepareShuffledMcq);
+  caseQIdx = 0;
+  casePoints = 0;
+  renderCaseQ();
+}
+
+function restartCase() { loadCase(activeCaseIdx); }
+
+function toggleCasePassage() {
+  casePassageOpen = !casePassageOpen;
+  document.getElementById("caseBody").classList.toggle("hide", !casePassageOpen);
+  document.getElementById("caseToggleLbl").textContent = casePassageOpen ? "Hide Passage" : "Show Passage";
+}
+
+function renderCaseQ() {
+  caseLocked = false;
+  const totalQ = caseQuestions.length;
+  const maxPts = totalQ * 2;
+  document.getElementById("caseScoreBadge").textContent = `Score: ${casePoints} / ${maxPts} pts`;
+  const explainBar = document.getElementById("caseExplain");
+  explainBar.classList.add("hide");
+  explainBar.classList.remove("bad");
+
+  if (caseQIdx >= totalQ) {
+    document.getElementById("caseFill").style.width = "100%";
+    document.getElementById("caseProgressLbl").textContent = `Done: ${totalQ} / ${totalQ}`;
+    document.getElementById("caseTopicTag").textContent = "Case Complete";
+    document.getElementById("caseWeekTag").textContent = CASES[activeCaseIdx].shortTitle;
+    const pct = Math.round((casePoints / maxPts) * 100);
+    document.getElementById("caseQuestion").textContent = `Case Complete! Final Score: ${casePoints} / ${maxPts} pts (${pct}% — ${casePoints / 2} of ${totalQ} correct).`;
+    document.getElementById("caseOptions").innerHTML =
+      `<button class="btn-primary" onclick="restartCase()">Retry This Case</button>` +
+      `<button class="tool-btn" onclick="loadCase((activeCaseIdx + 1) % CASES.length)">Try Other Case &rarr;</button>`;
+    return;
+  }
+
+  const item = caseQuestions[caseQIdx];
+  document.getElementById("caseFill").style.width = Math.round((caseQIdx / totalQ) * 100) + "%";
+  document.getElementById("caseProgressLbl").textContent = `Question ${caseQIdx + 1} / ${totalQ} (2 pts each)`;
+  document.getElementById("caseTopicTag").textContent = `Case Q${caseQIdx + 1} \u2022 2 pts`;
+  document.getElementById("caseWeekTag").textContent = item.w;
+  document.getElementById("caseQuestion").textContent = item.q;
+  document.getElementById("caseNextBtn").innerHTML = caseQIdx === totalQ - 1 ? "Finish Case &rarr;" : "Next Case Question &rarr;";
+  document.getElementById("caseOptions").innerHTML = item.o.map((opt, idx) =>
+    `<button class="ans-tile" onclick="pickCaseOption(${idx})"><span class="keycap">${idx + 1}</span><span>${opt}</span></button>`
+  ).join("");
+}
+
+function pickCaseOption(choice) {
+  if (caseLocked || caseQIdx >= caseQuestions.length) return;
+  caseLocked = true;
+  const item = caseQuestions[caseQIdx];
+  markTileFeedback("#caseOptions .ans-tile", choice, item.a);
+  scoreTotal++;
+  const bar = document.getElementById("caseExplain");
+  const txt = document.getElementById("caseExplainTxt");
+  if (choice === item.a) {
+    casePoints += 2;
+    scoreRight++; streak++;
+    txt.innerHTML = `<strong style="color:#4ade80;">+2 pts!</strong> ${item.e}`;
+  } else {
+    streak = 0;
+    bar.classList.add("bad");
+    txt.innerHTML = `<strong style="color:#ff9838;">+0 pts &mdash; Exam Trap:</strong> ${item.e}`;
+  }
+  document.getElementById("caseScoreBadge").textContent = `Score: ${casePoints} / ${caseQuestions.length * 2} pts`;
+  bar.classList.remove("hide");
+  updateTopStats();
+}
+
+function nextCaseQ() {
+  caseQIdx++;
+  renderCaseQ();
+}
+
 // Keyboard shortcuts (Desktop Quizlet feel)
 document.addEventListener("keydown", (e) => {
   if (activeTab === "cards") {
@@ -1112,11 +1362,16 @@ document.addEventListener("keydown", (e) => {
   } else if (activeTab === "learn") {
     if (["1","2","3","4"].includes(e.key) && !learnLocked) pickLearnOption(Number(e.key) - 1);
     else if ((e.code === "Enter" || e.code === "Space") && learnLocked) { e.preventDefault(); nextMCQ(); }
+  } else if (activeTab === "case") {
+    if (["1","2","3","4"].includes(e.key) && !caseLocked && caseQIdx < caseQuestions.length) pickCaseOption(Number(e.key) - 1);
+    else if ((e.code === "Enter" || e.code === "Space") && caseLocked) { e.preventDefault(); nextCaseQ(); }
   }
 });
 
 initChips();
-document.getElementById("setSubText").textContent = `${CARDS.length} Atomic Cards \u2022 ${MCQS.length} Adaptive MCQs \u2022 ${MATCH_BANK.length} Match Pairs \u2022 All 12 Weeks`;
+initCaseSelector();
+loadCase(0);
+document.getElementById("setSubText").textContent = `${CARDS.length} Cards \u2022 ${MCQS.length} MCQs \u2022 ${MATCH_BANK.length} Match Pairs \u2022 ${CASES.length} Mock Cases (10x2pt) \u2022 W7-12 = 67% Exam`;
 resetCards(false);
 restartLearn(true);
 updateTopStats();
